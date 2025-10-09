@@ -11,7 +11,15 @@ vector<vector<int>> CrearMatriz() {
     return vector<vector<int>>(tam, vector<int>(tam, 0));
 }
 
-void LlenarMatrizLP(vector<vector<int>>& matriz, int min = 0, int max = 3) {
+void MatrizPj(vector<vector<int>> & matriz) {
+	matriz[0][0] = -1;
+}
+
+
+
+
+
+void LlenarMatrizLP(vector<vector<int>>& matriz) {
     srand(time(0));
 
     int I = rand() % 10;
@@ -19,10 +27,10 @@ void LlenarMatrizLP(vector<vector<int>>& matriz, int min = 0, int max = 3) {
 
 
 	//Generar Posicion Inicial
-	matriz[9][0] = -1;
+	matriz[0][0] = -1;
 
 	//Generar Posicion Final
-	matriz[0][9] = -2;
+	matriz[9][9] = -2;
 
 
     //Generar Tavernas
@@ -70,7 +78,7 @@ void LlenarMatrizLP(vector<vector<int>>& matriz, int min = 0, int max = 3) {
             J = rand() % 10;
         }
     }
-    // Generar puntos de guardado
+	// Generar enemigos
 
     for (int i = 10; i != 0;) {
         if (matriz[I][J] == 0) {
@@ -109,21 +117,102 @@ void imprimirMatriz(vector<vector<int>>& matriz) {
         }
         cout << endl;
     }
+    cout << "========================================" << endl;
 }
 
 void movimientojugador(vector<vector<int>>& matriz, int& x, int& y, char direccion) {
-    matriz[x][y] = 0; // Limpiar la posición actual del jugador
-    if (direccion == 'w' && x > 0) {
-        x--; // Mover hacia arriba
+    // Calcular nueva posición según la dirección
+    int nuevaX = x;
+    int nuevaY = y;
+
+    if (direccion == 'w') {
+        nuevaX--;
     }
-    else if (direccion == 's' && x < tam - 1) {
-        x++; // Mover hacia abajo
+    else if (direccion == 's') {
+        nuevaX++;
     }
-    else if (direccion == 'a' && y > 0) {
-        y--; // Mover hacia la izquierda
+    else if (direccion == 'a') {
+        nuevaY--;
     }
-    else if (direccion == 'd' && y < tam - 1) {
-        y++; // Mover hacia la derecha
+    else if (direccion == 'd') {
+        nuevaY++;
     }
-    matriz[x][y] = -1; // Actualizar la nueva posición del jugador
+
+    // Verificar si la nueva posición está dentro de los límites
+    if (nuevaX >= 0 && nuevaX < tam && nuevaY >= 0 && nuevaY < tam) {
+        matriz[x][y] = 0; // Limpiar la posición actual
+        x = nuevaX;       // Actualizar posición
+        y = nuevaY;
+        matriz[x][y] = -1; // Colocar jugador en nueva posición
+    }
+    // Si está fuera de límites, no hace nada (el jugador no se mueve)
+}
+
+
+int validacionOb(vector<vector<int>>& matriz, int& x, int& y) {
+    // Verificar límites primero
+    if (x < 0 || x >= tam || y < 0 || y >= tam) {
+        return 0; // Fuera de límites
+    }
+    else if (matriz[x][y] == 1) {
+        cout << "¡Encuentras un enemigo! Prepárate para la batalla." << endl;
+        return 1;
+    }
+    else if (matriz[x][y]== -2){
+        cout << "¡Has llegado al final del nivel!" << endl;
+		return 2;
+    }
+    
+}
+
+int validacionNo(vector<vector<int>>& matriz, int& x, int& y) {
+    // Verificar límites primero
+    if (x < 0 || x >= tam || y < 0 || y >= tam) {
+        return 0; // Fuera de límites
+    }
+    else if (matriz[x][y] == 1) {
+        cout << "Has encontrado un cofre!" << endl;
+        return 1;
+    }
+    else if (matriz[x][y] == 2) {
+        cout << "Has entrado en una taberna!" << endl;
+        return 2;
+    }
+    else if (matriz[x][y] == -2) {
+        cout << "Has llegado al final del nivel!" << endl;
+        return 3;
+    }
+    else if (matriz[x][y] == -3) {
+        cout << "Has guardado tu progreso!" << endl;
+        return 4;
+    }
+}
+
+void Rvision(vector<vector<int>>& matriz) {
+   matriz[0][0] = -1;
+   matriz[1][0] = 1;
+   matriz[1][1] = 1;
+   matriz[0][1] = 1;
+}
+
+void MoverVision(vector<vector<int>>& matriz, int x, int y, char direccion) {
+    // Primero, ocultar todo el mapa (poner todo en 0)
+    for (int i = 0; i < tam; i++) {
+        for (int j = 0; j < tam; j++) {
+            matriz[i][j] = 0;
+        }
+    }
+
+    // Luego, desbloquear solo los 8 espacios alrededor + la posición actual (3x3)
+    for (int i = -1; i <= 1; i++) {
+        for (int j = -1; j <= 1; j++) {
+            int newX = x + i;
+            int newY = y + j;
+
+            // Verificar que esté dentro de los límites de la matriz
+            if (newX >= 0 && newX < tam && newY >= 0 && newY < tam) {
+                matriz[newX][newY] = 1;
+            }
+        }
+    }
 }

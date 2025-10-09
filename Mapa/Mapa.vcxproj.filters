@@ -23,5 +23,32 @@
     <ClInclude Include="Matriz.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Enemigo.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Jugador.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Fondos.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Dados.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Botones.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="paths.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Mochila.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Cofre.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Arsenal.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>
