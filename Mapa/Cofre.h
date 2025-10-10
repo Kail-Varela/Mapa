@@ -14,12 +14,14 @@ private:
     vector<string> armas;
     Mochila* mochila;
     int nivelActual;
+    Jugador* jugador;
 
 public:
-    Cofre(Mochila* m = nullptr, int nivel = 1)
-        : mochila(m), nivelActual(nivel) {
+    // Constructor con jugador incluido
+    Cofre(Mochila* m = nullptr, int nivel = 1, Jugador* j = nullptr)
+        : mochila(m), jugador(j), nivelActual(nivel) {
         // Cargar armas del arsenal según el nivel
-        armas = Arsenal:: ObtenerArsenalPorNivel(nivel);
+        armas = Arsenal::ObtenerArsenalPorNivel(nivel);
     }
 
     // Obtener tipo aleatorio (0: Arma, 1: Ps extra, 2: Cura)
@@ -37,7 +39,8 @@ public:
 
     // Abrir cofre
     void AbrirCofre() {
-        int tipo = ObtenerTipoCofre();  
+        int tipo = ObtenerTipoCofre();
+
         if (tipo == 0) {  // Es un arma
             string armaObtenida = ObtenerArmaAleatoria();
             if (mochila) {
@@ -45,18 +48,26 @@ public:
             }
         }
         else if (tipo == 1) {  // Ps extra
-            jugador.PsExtra();
-            cout << "✓ Has encontrado Puntos de Salud extra!" << endl;
+            if (jugador) {  // Verificar que el jugador no sea nullptr
+                jugador->PsExtra();
+                cout << "✓ Has encontrado Puntos de Salud extra!" << endl;
+            }
         }
-        else if(tipo == 2){
-			jugador.cura();
-			cout << "✓ Has encontrado una pocion de cura!" << endl;
+        else if (tipo == 2) {  // Cura
+            if (jugador) {  // Verificar que el jugador no sea nullptr
+                jugador->cura();
+                cout << "✓ Has encontrado una pocion de cura!" << endl;
+            }
         }
-        
     }
 
     // Establecer la mochila
     void SetMochila(Mochila* m) {
         mochila = m;
+    }
+
+    // Establecer el jugador
+    void SetJugador(Jugador* j) {
+        jugador = j;
     }
 };

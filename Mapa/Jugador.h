@@ -1,3 +1,6 @@
+#ifndef JUGADOR_H
+#define JUGADOR_H
+
 using namespace std;
 
 
@@ -48,4 +51,6 @@ public:
 	}
 };
 
-Jugador jugador;
+#endif // JUGADOR_H
+
+

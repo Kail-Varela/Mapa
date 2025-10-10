@@ -154,7 +154,7 @@ int validacionOb(vector<vector<int>>& matriz, int& x, int& y) {
     if (x < 0 || x >= tam || y < 0 || y >= tam) {
         return 0; // Fuera de límites
     }
-    else if (matriz[x][y] == 1) {
+    else if (matriz[x][y] == 4) {
         cout << "¡Encuentras un enemigo! Prepárate para la batalla." << endl;
         return 1;
     }

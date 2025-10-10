@@ -143,6 +143,7 @@
     <ClInclude Include="Arsenal.h" />
     <ClInclude Include="Botones.h" />
     <ClInclude Include="Cofre.h" />
+    <ClInclude Include="Combate.h" />
     <ClInclude Include="Dados.h" />
     <ClInclude Include="Enemigo.h" />
     <ClInclude Include="Fondos.h" />
@@ -150,6 +151,7 @@
     <ClInclude Include="Matriz.h" />
     <ClInclude Include="Mochila.h" />
     <ClInclude Include="paths.h" />
+    <ClInclude Include="Taverna.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

@@ -50,5 +50,11 @@
     <ClInclude Include="Arsenal.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Taverna.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Combate.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>
