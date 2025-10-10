@@ -140,6 +140,7 @@
     <ClCompile Include="Mapa.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Armas.h" />
     <ClInclude Include="Arsenal.h" />
     <ClInclude Include="Botones.h" />
     <ClInclude Include="Cofre.h" />

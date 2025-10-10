@@ -56,5 +56,8 @@
     <ClInclude Include="Combate.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Armas.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

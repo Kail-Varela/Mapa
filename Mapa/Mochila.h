@@ -1,6 +1,7 @@
 ﻿#ifndef MOCHILA_H
 #define MOCHILA_H
 
+#include "Armas.h"
 #include <vector>
 #include <string>
 #include <iostream>
@@ -11,7 +12,7 @@ using namespace sf;
 
 class Mochila {
 private:
-    vector<string> armas;
+    vector<Arma> armas;
     int capacidadMaxima;
 
     // Elementos gráficos
@@ -76,10 +77,11 @@ public:
     bool EsVisible() const { return visible; }
 
     // Agregar arma a la mochila
-    void AgregarArma(const string& arma) {
+    void AgregarArma(const Arma& arma) {
         if (armas.size() < capacidadMaxima) {
             armas.push_back(arma);
-            cout << "✓ " << arma << " agregada a la mochila!" << endl;
+            cout << "✓ " << arma.nombre << " agregada a la mochila! (Daño: "
+                << arma.dano << ")" << endl;
             ActualizarInterfaz();
         }
         else {
@@ -90,7 +92,7 @@ public:
     // Remover arma de la mochila
     void RemoverArma(int indice) {
         if (indice >= 0 && indice < armas.size()) {
-            cout << "✓ " << armas[indice] << " removida de la mochila." << endl;
+            cout << "✓ " << armas[indice].nombre << " removida de la mochila." << endl;
             armas.erase(armas.begin() + indice);
             ActualizarInterfaz();
         }
@@ -100,11 +102,11 @@ public:
     }
 
     // Obtener arma por índice
-    string ObtenerArma(int indice) const {
+    Arma ObtenerArma(int indice) const {
         if (indice >= 0 && indice < armas.size()) {
             return armas[indice];
         }
-        return "Sin arma";
+        return Arma("Sin arma", 0, 0);
     }
 
     // Obtener cantidad de armas
@@ -165,11 +167,13 @@ public:
 
         // Crear elementos para cada arma
         for (int i = 0; i < armas.size(); i++) {
-            // Texto del arma
+            // Texto del arma con daño y precio
             Text textoArma;
             textoArma.setFont(*fuente);
-            textoArma.setString(to_string(i + 1) + ". " + armas[i]);
-            textoArma.setCharacterSize(22);
+            string infoArma = to_string(i + 1) + ". " + armas[i].nombre
+                + " (Dmg: " + to_string(armas[i].dano) + ")";
+            textoArma.setString(infoArma);
+            textoArma.setCharacterSize(18);
             textoArma.setFillColor(Color::White);
             textoArma.setPosition(x + 50, y + 120 + i * 40);
             textosArmas.push_back(textoArma);
@@ -234,12 +238,13 @@ public:
         }
         else {
             for (int i = 0; i < armas.size(); i++) {
-                cout << i + 1 << ". " << armas[i] << endl;
+                cout << i + 1 << ". " << armas[i].nombre
+                    << " | Daño: " << armas[i].dano
+                    << " | Precio: " << armas[i].precio << endl;
             }
         }
         cout << "Espacio: " << armas.size() << "/" << capacidadMaxima << endl;
         cout << "---------------\n" << endl;
     }
 };
-
 #endif // MOCHILA_H
