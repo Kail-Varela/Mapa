@@ -4,23 +4,25 @@
 #include "Fondos.h"
 #include "Cofre.h"
 #include "Combate.h"
+#include "Guardador.h"
+#include "Taberna.h"
 
 using namespace std;
 using namespace sf;
 
 // Variables globales para el sistema de dados
 enum EstadoDado {
-    ESPERANDO_TIRAR,      // Esperando que el jugador tire los dados
-    MOVIENDO_DADO1,       // Moviendo con el primer dado
-    MOVIENDO_DADO2,       // Moviendo con el segundo dado
-    TURNO_COMPLETADO      // Turno completado
+    ESPERANDO_TIRAR,
+    MOVIENDO_DADO1,
+    MOVIENDO_DADO2,
+    TURNO_COMPLETADO
 };
 
 EstadoDado estadoActual = ESPERANDO_TIRAR;
 int movimientosRestantesDado1 = 0;
 int movimientosRestantesDado2 = 0;
-char direccionActualDado1 = '\0';  // Dirección elegida para dado 1
-char direccionActualDado2 = '\0';  // Dirección elegida para dado 2
+char direccionActualDado1 = '\0';
+char direccionActualDado2 = '\0';
 
 // Variables para límite de tiradas
 const int MAX_TIRADAS_POR_NIVEL = 10;
@@ -28,24 +30,16 @@ int tiradasRestantes = MAX_TIRADAS_POR_NIVEL;
 
 // Variables para controlar velocidad de movimiento
 Clock relojMovimiento;
-const float DELAY_MOVIMIENTO = 0.3f; // 300ms entre movimientos
+const float DELAY_MOVIMIENTO = 0.3f;
 
 // Función para cargar nivel según el número
 void CargarNivel(vector<vector<int>>& nivel, int numeroNivel) {
     nivel = CrearMatriz();
     switch (numeroNivel) {
     case 1:
-        LlenarMatrizLP(nivel);
-        break;
     case 2:
-        LlenarMatrizLP(nivel);
-        break;
     case 3:
-        LlenarMatrizLP(nivel);
-        break;
     case 4:
-        LlenarMatrizLP(nivel);
-        break;
     case 5:
         LlenarMatrizLP(nivel);
         break;
@@ -54,42 +48,41 @@ void CargarNivel(vector<vector<int>>& nivel, int numeroNivel) {
 
 // Función para validar si el movimiento es posible
 bool MovimientoValido(int jY, int jX, char direccion) {
-    switch(direccion) {
-        case 'w': return jY > 0;
-        case 's': return jY < 9;
-        case 'a': return jX > 0;
-        case 'd': return jX < 9;
-        default: return false;
+    switch (direccion) {
+    case 'w': return jY > 0;
+    case 's': return jY < 9;
+    case 'a': return jX > 0;
+    case 'd': return jX < 9;
+    default: return false;
     }
 }
 
 // Función para realizar un movimiento
-void RealizarMovimiento(vector<vector<int>>& TpjM, vector<vector<int>>& vision, 
-                       int& jY, int& jX, char direccion, Texture Tpj[9], 
-                       Texture TpjA[9], Texture TpjAb[9], Texture TpjD[9], Texture TpjI[9]) {
+void RealizarMovimiento(vector<vector<int>>& TpjM, vector<vector<int>>& vision,
+    int& jY, int& jX, char direccion, Texture Tpj[9],
+    Texture TpjA[9], Texture TpjAb[9], Texture TpjD[9], Texture TpjI[9]) {
     movimientojugador(TpjM, jY, jX, direccion);
     MoverVision(vision, jY, jX, direccion);
-    
-    // Actualizar la animación según la dirección
-    switch(direccion) {
-        case 'w':
-            std::copy(TpjA, TpjA + 9, Tpj);
-            break;
-        case 's':
-            std::copy(TpjAb, TpjAb + 9, Tpj);
-            break;
-        case 'd':
-            std::copy(TpjD, TpjD + 9, Tpj);
-            break;
-        case 'a':
-            std::copy(TpjI, TpjI + 9, Tpj);
-            break;
+
+    switch (direccion) {
+    case 'w':
+        std::copy(TpjA, TpjA + 9, Tpj);
+        break;
+    case 's':
+        std::copy(TpjAb, TpjAb + 9, Tpj);
+        break;
+    case 'd':
+        std::copy(TpjD, TpjD + 9, Tpj);
+        break;
+    case 'a':
+        std::copy(TpjI, TpjI + 9, Tpj);
+        break;
     }
 }
 
 // Función para verificar enemigo después del movimiento
 bool VerificarEnemigo(vector<vector<int>>& NivelActivo, int jY, int jX) {
-    if (NivelActivo[jY][jX] == -3) {  // -3 es enemigo según tu código original
+    if (NivelActivo[jY][jX] == 4) {
         NivelActivo[jY][jX] = 0;
         return true;
     }
@@ -97,26 +90,29 @@ bool VerificarEnemigo(vector<vector<int>>& NivelActivo, int jY, int jX) {
 }
 
 // Función para procesar eventos al final del movimiento completo
-void ProcesarEventosCasilla(vector<vector<int>>& NivelActivo, int jY, int jX, 
-                            Cofre& cofre, Jugador& jugador) {
+void ProcesarEventosCasilla(vector<vector<int>>& NivelActivo, int jY, int jX,
+    Jugador& jugador, Taberna& taberna, int nivelActual, int& jXpos, int& jYpos,
+    Mochila& mochila, Party& party) {
     int resultado = validacionNo(NivelActivo, jY, jX);
     if (resultado == 1) {
         NivelActivo[jY][jX] = 0;
-        cofre.AbrirCofre();
-        cout << "¡Has abierto un cofre y encontrado tesoro!" << endl;
+        cout << "¡Has abierto un cofre!" << endl;
     }
     else if (resultado == 2) {
-        cout << "¡Bienvenido a la taberna! Descansa y recupera fuerzas." << endl;
+        cout << "¡Bienvenido a la taberna!" << endl;
+        taberna.Mostrar();
+        taberna.CentrarEnPantalla(1600, 900);
         NivelActivo[jY][jX] = 0;
-        // Aquí podrías agregar lógica de recuperación de vida
         jugador.vida = jugador.vidaTotal;
-        cout << "¡Vida restaurada completamente!" << endl;
     }
     else if (resultado == 4) {
+        cout << "Guardando partida..." << endl;
         NivelActivo[jY][jX] = 0;
-        cout << "Progreso guardado. Puedes continuar tu aventura más tarde." << endl;
+        Guardador::Guardar("savegame.txt", nivelActual, jXpos, jYpos, jugador, mochila, party);
+        cout << "¡Partida guardada!" << endl;
     }
 }
+
 char ObtenerDireccionOpuesta(char direccion) {
     switch (direccion) {
     case 'w': return 's';
@@ -132,14 +128,12 @@ bool IntentarMovimiento(vector<vector<int>>& TpjM, vector<vector<int>>& vision,
     Texture Tpj[9], Texture TpjA[9], Texture TpjAb[9],
     Texture TpjD[9], Texture TpjI[9]) {
 
-    // Intentar movimiento en la dirección actual
     if (MovimientoValido(jY, jX, direccionActual)) {
         RealizarMovimiento(TpjM, vision, jY, jX, direccionActual,
             Tpj, TpjA, TpjAb, TpjD, TpjI);
         return true;
     }
 
-    // Si no es válido, intentar dirección opuesta
     char direccionOpuesta = ObtenerDireccionOpuesta(direccionActual);
     if (direccionOpuesta != '\0' && MovimientoValido(jY, jX, direccionOpuesta)) {
         cout << "¡Golpeaste una pared! Rebotando en dirección opuesta: " << direccionOpuesta << endl;
@@ -149,12 +143,10 @@ bool IntentarMovimiento(vector<vector<int>>& TpjM, vector<vector<int>>& vision,
         return true;
     }
 
-    // Si no se puede mover en ninguna dirección
     cout << "¡No hay espacio para rebote! Movimiento bloqueado." << endl;
     return false;
 }
 
-//jugador
 Jugador jugador;
 
 int main() {
@@ -194,15 +186,69 @@ int main() {
         cout << "✓ Fuente cargada correctamente desde: " << fontPath << endl;
     }
 
-    // Mochila del jugador
-    Mochila mochila(10, &font);
+    Party* party = nullptr;
+    Mochila mochila(jugador, party, 10, &font);
     mochila.CentrarEnPantalla(1600, 900);
-	// Agregar armas iniciales a la mochila
-	mochila.AgregarArma(Arma("Libro de hechizos para principiantes ",3,1));
-   
 
-    // Variables de nivel
+    party = new Party(&mochila);
+
+    mochila.AgregarArma(Arma("Libro de hechizos para principiantes", 3, 1));
+
+    // ============================================
+    // SISTEMA DE SALVADO
+    // ============================================
+    Guardador::DatosGuardados datosGuardados;
+    string archivoSavegame = "savegame.txt";
+    bool cargarPartida = false;
+
+    // Variables de nivel (declaradas aquí para usarlas en la carga)
     int nivelActual = 1;
+    int jX = 0;
+    int jY = 0;
+
+    if (Guardador::ExisteArchivo(archivoSavegame)) {
+        if (Guardador::Cargar(archivoSavegame, datosGuardados)) {
+            cargarPartida = true;
+            nivelActual = datosGuardados.nivel;
+            jX = datosGuardados.posX;
+            jY = datosGuardados.posY;
+            jugador.vida = datosGuardados.vidaJugador;
+            jugador.vidaTotal = datosGuardados.vidaTotalJugador;
+            jugador.ataque = datosGuardados.ataqueJugador;
+        }
+    }
+
+    // ============================================
+    // CREAR TABERNA
+    // ============================================
+    Taberna taberna(party, &font);
+    taberna.CentrarEnPantalla(1600, 900);
+
+    // ============================================
+    // CHEAT CODE 
+    // ============================================
+    bool godMode = false;
+    if (godMode) {
+        jugador.vida = 200;
+        jugador.vidaTotal = 200;
+        jugador.ataque = 50;
+        cout << "Modo Dios ACTIVADO: Vida y Ataque máximos." << endl;
+
+        if (party->hayEspacio()) {
+            party->reclutarCompanero(make_shared<Companero>("Garen", 30, 1, Arma("Espada de Hierro", 5, 50)));
+        }
+        if (party->hayEspacio()) {
+            party->reclutarCompanero(make_shared<Companero>("Apolo", 20, 2, Arma("Arco de Madera", 4, 40)));
+        }
+        if (party->hayEspacio()) {
+            party->reclutarCompanero(make_shared<Companero>("Pucci", 15, 4, Arma("Libro de Hechizos", 6, 60)));
+        }
+
+        mochila.AgregarArma(Arma("Excálibur", 25, 300));
+        mochila.AgregarArma(Arma("Mjolnir", 26, 320));
+        mochila.AgregarArma(Arma("Espada Mágica", 15, 150));
+    }
+
     const int TOTAL_NIVELES = 5;
 
     // Sistema de combate
@@ -249,15 +295,12 @@ int main() {
     spriteHubde.setTexture(TxHubde);
     spriteHubde.setPosition(1250.f, 0.f);
 
-    // Calcular offset para centrar el grid
     int offsetX = (ventanaW - gridW) / 2;
     int offsetY = (ventanaH - gridH) / 2;
 
-    //grid 10x10
     int casillaW = 90;
     int casillaH = 90;
 
-    //fondos
     Background grid;
     if (!grid.loadFromFile(assets.getTexturePath("grid.png"), Vector2u(900, 900))) {
         cerr << "Error cargando grid" << endl;
@@ -267,39 +310,28 @@ int main() {
         cerr << "Error cargando fondo de combate" << endl;
     }
 
-    // Texturas de casillas
     Texture Tcofre, Ttaverna, Tenemigo, Tposicionfinal, Tguardado;
-
-    // Texturas de enemigos
     Texture TenemigoSprites[4];
-
     Texture TpjA[9];
     Texture TpjAb[9];
     Texture TpjD[9];
     Texture TpjI[9];
     Texture Tpj[9];
 
-    // Cargar Texturas taverna
     if (!Ttaverna.loadFromFile(assets.getTexturePath("Taverna.png"))) {
         cerr << "Error cargando taverna.png" << endl;
     }
 
-    // Cargar texturas de enemigos
     string nombresEnemigos[4] = { "Enemigo1.png", "Enemigo2.png", "Enemigo3.png", "Enemigo4.png" };
     for (int i = 0; i < 4; i++) {
         string pathEnemigo = assets.getTexturePath(nombresEnemigos[i]);
         if (!TenemigoSprites[i].loadFromFile(pathEnemigo)) {
             cerr << "Error cargando: " << pathEnemigo << endl;
         }
-        else {
-            cout << "✓ Cargado: " << nombresEnemigos[i] << endl;
-        }
     }
 
-    // Cargar texturas del personaje
     for (int i = 0; i < 9; i++) {
         string num = to_string(i + 1);
-
         if (!TpjA[i].loadFromFile(assets.getTexturePath("Arriba" + num + ".png"))) {
             cerr << "Error cargando Arriba" << num << ".png" << endl;
         }
@@ -321,18 +353,14 @@ int main() {
         cerr << "Error cargando cofre.png" << endl;
     }
     Sprite spriteCofre;
-
-    // sprites de casillas
     Sprite sprite;
     Sprite spriteTaverna;
 
-    //Dados
     Texture dadoTextureR[6];
     Texture dadoTextureB[6];
     Sprite DadoRsprite;
     Sprite DadoBsprite;
 
-    //Muros
     Texture Tmuro;
     if (!Tmuro.loadFromFile(assets.getTexturePath("Muro.png"))) {
         cerr << "Error cargando: " << assets.getTexturePath("Muro.png") << endl;
@@ -341,90 +369,75 @@ int main() {
     SmuroIz.setTexture(Tmuro);
     SmuroIz.setPosition(335.f, 0.f);
 
-    // Cargar texturas de dados rojos
     for (int i = 0; i < 6; i++) {
         string num = to_string(i + 1);
-        string pathDado = assets.getTexturePath("Dados" + num + ".png");
-        if (!dadoTextureR[i].loadFromFile(pathDado)) {
-            cerr << "Error cargando: " << pathDado << endl;
+        if (!dadoTextureR[i].loadFromFile(assets.getTexturePath("Dados" + num + ".png"))) {
+            cerr << "Error cargando: Dados" << num << ".png" << endl;
         }
-        else {
-            cout << "✓ Cargado: Dados" << num << ".png" << endl;
+        if (!dadoTextureB[i].loadFromFile(assets.getTexturePath("DadosB" + num + ".png"))) {
+            cerr << "Error cargando: DadosB" << num << ".png" << endl;
         }
     }
 
-    // Cargar texturas de dados azules
-    for (int i = 0; i < 6; i++) {
-        string num = to_string(i + 1);
-        string pathDado = assets.getTexturePath("DadosB" + num + ".png");
-        if (!dadoTextureB[i].loadFromFile(pathDado)) {
-            cerr << "Error cargando: " << pathDado << endl;
-        }
-        else {
-            cout << "✓ Cargado: DadosB" << num << ".png" << endl;
-        }
-    }
-
-    //posicionar dados y escalarlos
     DadoRsprite.setScale(0.5f, 0.5f);
     DadoBsprite.setScale(0.5f, 0.5f);
     DadoRsprite.setPosition(1330.f, 700.f);
     DadoBsprite.setPosition(1430.f, 700.f);
 
-    //Texto pasos
     Text Cantidaddepasos;
     Cantidaddepasos.setFont(font);
     Cantidaddepasos.setCharacterSize(30);
     Cantidaddepasos.setFillColor(Color::White);
     Cantidaddepasos.setPosition(1470.f, 547.f);
 
-    // Texto para mostrar nivel actual
     Text TextoNivel;
     TextoNivel.setFont(font);
     TextoNivel.setCharacterSize(40);
     TextoNivel.setFillColor(Color::White);
     TextoNivel.setPosition(1330.f, 110.f);
 
-    // Texto para mostrar el oro actual
     Text Gold;
     Gold.setFont(font);
     Gold.setCharacterSize(50);
     Gold.setFillColor(Color::Black);
 
-    // Texto para mostrar la vida del jugador
     Text VidaJugador;
     VidaJugador.setFont(font);
     VidaJugador.setCharacterSize(35);
     VidaJugador.setFillColor(Color::White);
     VidaJugador.setPosition(68.f, 740.f);
 
-    // Texto para indicar fase actual
     Text TextoFase;
     TextoFase.setFont(font);
     TextoFase.setCharacterSize(25);
     TextoFase.setFillColor(Color::Yellow);
     TextoFase.setPosition(1330.f, 550.f);
 
-    // Texto para mostrar tiradas restantes
     Text TextoTiradas;
     TextoTiradas.setFont(font);
     TextoTiradas.setCharacterSize(30);
     TextoTiradas.setFillColor(Color::White);
     TextoTiradas.setPosition(1330.f, 280.f);
 
-    // Botones del inventario
+    // ============================================
+    // BOTONES
+    // ============================================
     BotonCallBack Binventario(77.f, 650.f, 200, 50, "Inventario", font, 30, [&]() {
         if (mochila.EsVisible()) {
             mochila.Ocultar();
         }
         else {
             mochila.Mostrar();
-            mochila.MostrarArmas();
-            jugador.imprimirEstado();
         }
-    });
+        });
 
-    // Botones de dados
+    // Botón para guardar partida manualmente
+    BotonCallBack BGuardar(77.f, 710.f, 200, 50, "Guardar", font, 30, [&]() {
+        cout << "Guardando partida..." << endl;
+        Guardador::Guardar("savegame.txt", nivelActual, jX, jY, jugador, mochila, *party);
+        cout << "¡Partida guardada exitosamente!" << endl;
+        });
+
     BotonCallBack Bdados(1330.f, 450.f, 200, 50, "Girar Dados", font, 30, [&]() {
         if (estadoActual == ESPERANDO_TIRAR && tiradasRestantes > 0) {
             cout << "Iniciando turno..." << endl;
@@ -432,14 +445,14 @@ int main() {
             DadoRsprite.setTexture(dadoTextureR[Dado1 - 1]);
             DadoBsprite.setTexture(dadoTextureB[Dado2 - 1]);
             MostrarDados();
-            
+
             movimientosRestantesDado1 = Dado1;
             movimientosRestantesDado2 = Dado2;
             estadoActual = MOVIENDO_DADO1;
             direccionActualDado1 = '\0';
             direccionActualDado2 = '\0';
             tiradasRestantes--;
-            
+
             cout << "Tiradas restantes: " << tiradasRestantes << "/" << MAX_TIRADAS_POR_NIVEL << endl;
             cout << "Dado 1 (Rojo): " << Dado1 << " movimientos" << endl;
             cout << "Dado 2 (Azul): " << Dado2 << " movimientos" << endl;
@@ -448,26 +461,18 @@ int main() {
         else if (tiradasRestantes == 0) {
             cout << "¡No tienes más tiradas! Debes avanzar al siguiente nivel o reintentar." << endl;
         }
-    });
+        });
 
-    //skin del jugador
     Clock relojS;
     int indice = 0;
     float tiempoAnimacion = 0.2f;
 
-    //Matriz del jugador
     vector<vector<int>> TpjM;
     TpjM = CrearMatriz();
     MatrizPj(TpjM);
 
-    // posicion del jugador
-    int jX = 0;
-    int jY = 0;
-
-    // Inicializar la visión en la posición inicial
     MoverVision(vision, jY, jX, 's');
 
-    //Barra de texto
     Texture BarraTexto;
     if (!BarraTexto.loadFromFile(assets.getTexturePath("BarraT.png"))) {
         cerr << "Error cargando: " << assets.getTexturePath("BarraT.png") << endl;
@@ -488,7 +493,6 @@ int main() {
         Event event;
         while (window.pollEvent(event)) {
 
-            // Si estamos en batalla, manejar eventos de combate
             if (enBatalla && sistemaCombate) {
                 sistemaCombate->ManejarEvento(event, window);
 
@@ -503,7 +507,6 @@ int main() {
                 }
             }
             else {
-                // Verificar si llegó a -2 (posición final)
                 if (NivelActivo[jY][jX] == -2) {
                     if (nivelActual < TOTAL_NIVELES) {
                         nivelActual++;
@@ -518,7 +521,7 @@ int main() {
                         Rvision(vision);
                         MoverVision(vision, jY, jX, 's');
                         estadoActual = ESPERANDO_TIRAR;
-                        tiradasRestantes = MAX_TIRADAS_POR_NIVEL; // Resetear tiradas para nuevo nivel
+                        tiradasRestantes = MAX_TIRADAS_POR_NIVEL;
                         imprimirMatriz(NivelActivo);
                     }
                     else {
@@ -526,97 +529,93 @@ int main() {
                     }
                 }
 
-                // Manejo de eventos de botones
                 Bdados.handleEvent(event, window);
                 Binventario.handleEvent(event, window);
+                BGuardar.handleEvent(event, window);
 
-                // NUEVO SISTEMA DE MOVIMIENTO POR DADOS CON LIMITADOR DE VELOCIDAD
+                // Manejar eventos de mochila y taberna
+                mochila.ManejarEvento(event, window);
+                if (taberna.EsVisible()) {
+                    taberna.ManejarEvento(event, window);
+                }
+
                 if (event.type == Event::KeyPressed) {
-                    // Verificar que haya pasado suficiente tiempo desde el último movimiento
                     if (relojMovimiento.getElapsedTime().asSeconds() < DELAY_MOVIMIENTO) {
-                        continue; // Ignorar el input si es muy rápido
+                        continue;
                     }
 
                     char teclaPresionada = '\0';
-                    
+
                     if (event.key.code == Keyboard::W) teclaPresionada = 'w';
                     else if (event.key.code == Keyboard::S) teclaPresionada = 's';
                     else if (event.key.code == Keyboard::A) teclaPresionada = 'a';
                     else if (event.key.code == Keyboard::D) teclaPresionada = 'd';
 
                     if (teclaPresionada != '\0') {
-                        // FASE 1: Moviendo con el Dado 1
                         if (estadoActual == MOVIENDO_DADO1) {
-                            // Primera vez que se presiona una tecla, establecer dirección
                             if (direccionActualDado1 == '\0') {
                                 if (MovimientoValido(jY, jX, teclaPresionada)) {
                                     direccionActualDado1 = teclaPresionada;
                                     cout << "Dirección Dado 1 establecida: " << direccionActualDado1 << endl;
-                                }   
+                                }
                             }
-                            
-                            // Si la dirección está establecida y coincide con la tecla presionada
+
                             if (direccionActualDado1 == teclaPresionada && movimientosRestantesDado1 > 0) {
                                 if (IntentarMovimiento(TpjM, vision, jY, jX, direccionActualDado1,
                                     Tpj, TpjA, TpjAb, TpjD, TpjI)) {
                                     movimientosRestantesDado1--;
-                                    relojMovimiento.restart(); // Resetear el temporizador después del movimiento
-                                
+                                    relojMovimiento.restart();
+
                                     cout << "Movimientos restantes Dado 1: " << movimientosRestantesDado1 << endl;
                                     imprimirMatriz(NivelActivo);
-                                    
-                                    // Verificar enemigo
+
                                     if (VerificarEnemigo(NivelActivo, jY, jX)) {
                                         enBatalla = true;
                                         enemigoActual = new Enemigo(nivelActual);
-                                        sistemaCombate = new SistemaCombate(&jugador, enemigoActual, &font, 
-                                                                           dadoTextureR, dadoTextureB, TenemigoSprites);
+                                        sistemaCombate = new SistemaCombate(&jugador, enemigoActual, &font,
+                                            dadoTextureR, dadoTextureB, TenemigoSprites);
                                     }
-                                    
-                                    // Si terminamos dado 1, pasar a dado 2
+
                                     if (movimientosRestantesDado1 == 0) {
+                                        ProcesarEventosCasilla(NivelActivo, jY, jX, jugador, taberna,
+                                            nivelActual, jX, jY, mochila, *party);
                                         estadoActual = MOVIENDO_DADO2;
                                         cout << "Dado 1 completado. Elige dirección para el Dado 2 (WASD)" << endl;
                                     }
                                 }
                             }
                         }
-                        // FASE 2: Moviendo con el Dado 2
                         else if (estadoActual == MOVIENDO_DADO2) {
-                            // Primera vez que se presiona una tecla, establecer dirección
                             if (direccionActualDado2 == '\0') {
                                 if (MovimientoValido(jY, jX, teclaPresionada)) {
                                     direccionActualDado2 = teclaPresionada;
                                     cout << "Dirección Dado 2 establecida: " << direccionActualDado2 << endl;
                                 }
                             }
-                            
-                            // Si la dirección está establecida y coincide con la tecla presionada
+
                             if (direccionActualDado2 == teclaPresionada && movimientosRestantesDado2 > 0) {
                                 if (IntentarMovimiento(TpjM, vision, jY, jX, direccionActualDado2,
                                     Tpj, TpjA, TpjAb, TpjD, TpjI)) {
                                     movimientosRestantesDado2--;
-                                    relojMovimiento.restart(); // Resetear el temporizador después del movimiento
-                                
+                                    relojMovimiento.restart();
+
                                     cout << "Movimientos restantes Dado 2: " << movimientosRestantesDado2 << endl;
                                     imprimirMatriz(NivelActivo);
-                                    
-                                    // Verificar enemigo
+
                                     if (VerificarEnemigo(NivelActivo, jY, jX)) {
                                         enBatalla = true;
                                         enemigoActual = new Enemigo(nivelActual);
-                                        sistemaCombate = new SistemaCombate(&jugador, enemigoActual, &font, 
-                                                                           dadoTextureR, dadoTextureB, TenemigoSprites);
+                                        sistemaCombate = new SistemaCombate(&jugador, enemigoActual, &font,
+                                            dadoTextureR, dadoTextureB, TenemigoSprites);
                                     }
-                                    
-                                    // Si terminamos dado 2, turno completado
+
                                     if (movimientosRestantesDado2 == 0) {
                                         estadoActual = TURNO_COMPLETADO;
                                         cout << "Turno completado. Procesando eventos de casilla..." << endl;
-                                        
-                                        // PROCESAR EVENTOS SOLO AL FINAL DEL MOVIMIENTO COMPLETO
-                                        ProcesarEventosCasilla(NivelActivo, jY, jX, cofre, jugador);
-                                        
+
+                                        ProcesarEventosCasilla(NivelActivo, jY, jX, jugador, taberna,
+                                            nivelActual, jX, jY, mochila, *party);
+
                                         cout << "Presiona 'Girar Dados' para siguiente turno." << endl;
                                     }
                                 }
@@ -650,7 +649,6 @@ int main() {
         else {
             // Modo exploración normal
             grid.drawFirst(window, offsetX, offsetY);
-            mochila.ManejarEvento(event, window);
 
             // Calcular la posición real del jugador con offset
             int pjPosX = jX * casillaW + offsetX;
@@ -698,7 +696,7 @@ int main() {
                     bool dibujar = true;
                     int Posx = j * casillaW + offsetX;
                     int Posy = i * casillaH + offsetY;
-                    Svision.setScale(1.9f, 1.9f);
+                    Svision.setScale(1.8f, 1.8f);
                     Svision.setPosition(Posx, Posy);
 
                     switch (vision[i][j]) {
@@ -729,27 +727,30 @@ int main() {
             // Dibujar UI
             window.draw(DadoRsprite);
             window.draw(DadoBsprite);
-            
+
             // Mostrar movimientos restantes según fase
             string textoMovimientos = "";
             if (estadoActual == MOVIENDO_DADO1) {
                 textoMovimientos = "D1: " + to_string(movimientosRestantesDado1);
-                
-            } else if (estadoActual == MOVIENDO_DADO2) {
+
+            }
+            else if (estadoActual == MOVIENDO_DADO2) {
                 textoMovimientos = "D2: " + to_string(movimientosRestantesDado2);
-                
+
             }
             else if (estadoActual == TURNO_COMPLETADO) {
                 textoMovimientos = "0";
-				// Reiniciar estado para el próximo turno
-				estadoActual = ESPERANDO_TIRAR;
+                // Reiniciar estado para el próximo turno
+                estadoActual = ESPERANDO_TIRAR;
             }
-            
+
             Cantidaddepasos.setString(textoMovimientos);
             window.draw(Cantidaddepasos);
             window.draw(TextoFase);
-            
+
+            // Dibujar mochila y taberna
             mochila.Dibujar(window);
+            taberna.Dibujar(window);
 
             // Mostrar nivel actual
             TextoNivel.setString("Nivel: " + to_string(nivelActual) + "/" + to_string(TOTAL_NIVELES));
@@ -758,8 +759,9 @@ int main() {
             // Mostrar tiradas restantes
             TextoTiradas.setString("Tiradas: " + to_string(tiradasRestantes) + "/" + to_string(MAX_TIRADAS_POR_NIVEL));
             if (tiradasRestantes <= 3) {
-                TextoTiradas.setFillColor(Color::Red); // Advertencia cuando quedan pocas
-            } else {
+                TextoTiradas.setFillColor(Color::Red);
+            }
+            else {
                 TextoTiradas.setFillColor(Color::White);
             }
             window.draw(TextoTiradas);
@@ -780,11 +782,12 @@ int main() {
             else if (oro <= 100) {
                 Gold.setPosition(140.f, 100.f);
             }
-            
+
             window.draw(Gold);
 
-            //Mostrar boton inventario
+            // Mostrar botones
             Binventario.draw(window);
+            BGuardar.draw(window);
 
             // Solo mostrar botón de dados cuando se puede usar
             if (estadoActual == ESPERANDO_TIRAR && tiradasRestantes > 0) {
@@ -795,9 +798,12 @@ int main() {
         window.display();
     }
 
-    // Limpieza
+    // ============================================
+    // LIMPIEZA AL FINALIZAR
+    // ============================================
     if (sistemaCombate) delete sistemaCombate;
     if (enemigoActual) delete enemigoActual;
+    delete party;
 
     return 0;
 }
