@@ -261,6 +261,12 @@ int main() {
     // Cofres
     Cofre cofre(&mochila, nivelActual, &jugador);
 
+	//texturas de punto de guardado
+	Texture TguardadoSprite;
+    if (!TguardadoSprite.loadFromFile(assets.getTexturePath("Fogata.png"))) {
+    }
+	Sprite spriteGuardado;
+
     // crear matriz rango de vision
     vector<vector<int>> vision;
     vision = CrearMatriz();
@@ -324,10 +330,20 @@ int main() {
         cerr << "Error cargando taverna.png" << endl;
     }
 
-    Texture nombresEnemigos[9];
-    for (int i = 0; i < 9; i++) {
-        string num = to_string(i + 1);
-        if (!nombresEnemigos[i].loadFromFile(assets.getTexturePath("A3iz" + num + ".png"))) {
+    // Arreglo con los nombres de las diferentes skins de enemigos
+    vector<string> skinsEnemigos = {
+        "Eiz.png",
+        "Ziz.png",
+        "Siz.png",
+        
+    };
+
+    Texture texturaEnemigos[3]; // Ajusta el tamaño según cuántas skins tengas
+
+    // Cargar todas las texturas de enemigos
+    for (int i = 0; i < skinsEnemigos.size(); i++) {
+        if (!texturaEnemigos[i].loadFromFile(assets.getTexturePath(skinsEnemigos[i]))) {
+            cerr << "Error cargando: " << skinsEnemigos[i] << endl;
         }
     }
 
@@ -704,7 +720,7 @@ int main() {
                             window.draw(spriteTaverna);
                             break;
                         case 4:
-							spriteEnemigo.setTexture(nombresEnemigos[indice]);
+							spriteEnemigo.setTexture(texturaEnemigos[2]);
 							spriteEnemigo.setScale(1.5, 1.5);
 							spriteEnemigo.setPosition(Posx+30, Posy+10);
 							window.draw(spriteEnemigo);
@@ -712,6 +728,10 @@ int main() {
                         case -2:
                             break;
                         case -3:
+							spriteGuardado.setTexture(TguardadoSprite);
+							spriteGuardado.setScale(0.08f, 0.08f);
+							spriteGuardado.setPosition(Posx + 30, Posy + 20);
+							window.draw(spriteGuardado);
                             break;
                         }
                     }
