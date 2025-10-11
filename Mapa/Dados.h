@@ -5,7 +5,7 @@
 
 using namespace std;
 
-// Variables globales para dados (deben ser extern para poder usarlas en otros archivos)
+// Variables globales para dados 
 extern int Dado1;
 extern int Dado2;
 extern int suma;
@@ -32,10 +32,10 @@ int Dado1E = 0;
 int Dado2E = 0;
 int sumaE = 0;
 
-// Bandera para verificar si ya se inicializó la semilla
+// Bandera para verificar si ya se inicializÃ³ la semilla
 bool semillaInicializada = false;
 
-// Función para inicializar la semilla una sola vez
+// FunciÃ³n para inicializar la semilla una sola vez
 void InicializarSemilla() {
     if (!semillaInicializada) {
         srand(time(0));
