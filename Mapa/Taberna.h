@@ -1,4 +1,4 @@
-#ifndef TABERNA_H
+﻿#ifndef TABERNA_H
 #define TABERNA_H
 
 #include <SFML/Graphics.hpp>
@@ -16,17 +16,19 @@ private:
     Party* party;
     Font* fuente;
     bool visible;
+    bool sinDisponibles; // 🔹 nuevo indicador
 
-    // Interfaz gr�fica
+    // Interfaz gráfica
     RectangleShape fondo;
     Text textoTitulo;
     Text textoMensaje;
+    RectangleShape botonCerrar;  // 🔹 botón para cerrar
+    Text textoCerrar;
     vector<RectangleShape> botonesMercenarios;
     vector<Text> textosMercenarios;
-    vector<Text> textosVida;
 
 public:
-    Taberna(Party* p, Font* f) : party(p), fuente(f), visible(false) {
+    Taberna(Party* p, Font* f) : party(p), fuente(f), visible(false), sinDisponibles(false) {
         // Crear mercenarios disponibles
         mercenarios.push_back(make_shared<Companero>("Garen", 30, 1, Arma("Espada de Hierro", 5, 50)));
         mercenarios.push_back(make_shared<Companero>("Apolo", 20, 2, Arma("Arco de Madera", 4, 40)));
@@ -34,7 +36,7 @@ public:
 
         // Configurar fondo
         fondo.setSize(Vector2f(700.f, 500.f));
-        fondo.setFillColor(Color(139, 69, 19, 240)); // Color marr�n taberna
+        fondo.setFillColor(Color(139, 69, 19, 240)); // Color marrón taberna
         fondo.setOutlineThickness(3);
         fondo.setOutlineColor(Color::White);
 
@@ -47,11 +49,23 @@ public:
             textoMensaje.setFont(*fuente);
             textoMensaje.setCharacterSize(18);
             textoMensaje.setFillColor(Color::White);
+
+            textoCerrar.setFont(*fuente);
+            textoCerrar.setString("Cerrar");
+            textoCerrar.setCharacterSize(20);
+            textoCerrar.setFillColor(Color::White);
         }
+
+        // Configurar botón cerrar
+        botonCerrar.setSize(Vector2f(150.f, 40.f));
+        botonCerrar.setFillColor(Color(180, 60, 40));
+        botonCerrar.setOutlineThickness(2);
+        botonCerrar.setOutlineColor(Color::White);
     }
 
     void Mostrar() {
         visible = true;
+        sinDisponibles = false;
         ActualizarInterfaz();
     }
 
@@ -64,29 +78,16 @@ public:
         float x = fondo.getPosition().x;
         float y = fondo.getPosition().y;
 
-        // Posicionar t�tulo
+        // Posicionar título
         FloatRect bounds = textoTitulo.getLocalBounds();
         textoTitulo.setPosition(x + (700 - bounds.width) / 2, y + 20);
 
         // Limpiar botones
         botonesMercenarios.clear();
         textosMercenarios.clear();
-        textosVida.clear();
-
-        int mercenarioReclutado = 0;
-        for (int i = 0; i < party->obtenerNumCompaneros(); i++) {
-            auto aliado = party->obtenerCompanero(i);
-            for (const auto& merc : mercenarios) {
-                if (merc->getNombre() == aliado->getNombre()) {
-                    mercenarioReclutado++;
-                    break;
-                }
-            }
-        }
 
         // Crear botones para mercenarios disponibles
         for (int i = 0; i < mercenarios.size(); i++) {
-            // Verificar si ya est� reclutado
             bool yaReclutado = false;
             for (int j = 0; j < party->obtenerNumCompaneros(); j++) {
                 if (party->obtenerCompanero(j)->getNombre() == mercenarios[i]->getNombre()) {
@@ -116,25 +117,46 @@ public:
             }
         }
 
-        if (party->hayEspacio()) {
+        // Si no hay disponibles
+        if (botonesMercenarios.empty()) {
+            sinDisponibles = true;
+            textoMensaje.setString("No hay compañeros disponibles.");
+            textoMensaje.setPosition(x + 150, y + 220);
+
+            botonCerrar.setPosition(x + 275, y + 300);
+            textoCerrar.setPosition(x + 315, y + 307);
+        }
+        else if (party->hayEspacio()) {
             textoMensaje.setString("Haz clic para reclutar a un aliado");
+            textoMensaje.setPosition(x + 50, y + 450);
         }
         else {
-            textoMensaje.setString("Tu party esta llena");
+            sinDisponibles = true;
+            textoMensaje.setString("Tu party está llena.");
+            textoMensaje.setPosition(x + 150, y + 220);
+
+            botonCerrar.setPosition(x + 275, y + 300);
+            textoCerrar.setPosition(x + 315, y + 307);
         }
-        textoMensaje.setPosition(x + 50, y + 450);
     }
 
     void ManejarEvento(const Event& event, const RenderWindow& window) {
         if (!visible) return;
 
-        if (event.type == Event::MouseButtonPressed && event.mouseButton.button == Mouse::Left) {
-            Vector2f mousePos = window.mapPixelToCoords(
-                Vector2i(event.mouseButton.x, event.mouseButton.y));
+        Vector2f mousePos = window.mapPixelToCoords(Mouse::getPosition(window));
 
+        if (event.type == Event::MouseButtonPressed && event.mouseButton.button == Mouse::Left) {
+            // Si no hay disponibles: botón cerrar
+            if (sinDisponibles) {
+                if (botonCerrar.getGlobalBounds().contains(mousePos)) {
+                    Ocultar();
+                    return;
+                }
+            }
+
+            // Si hay disponibles: reclutar
             for (int i = 0; i < botonesMercenarios.size(); i++) {
                 if (botonesMercenarios[i].getGlobalBounds().contains(mousePos)) {
-                    // Encontrar cual mercenario se clicke�
                     int conteo = 0;
                     for (int j = 0; j < mercenarios.size(); j++) {
                         bool yaReclutado = false;
@@ -147,7 +169,8 @@ public:
                         if (!yaReclutado) {
                             if (conteo == i) {
                                 party->reclutarCompanero(mercenarios[j]);
-                                ActualizarInterfaz();
+                                cout << mercenarios[j]->getNombre() << " se ha unido a tu equipo!" << endl;
+                                Ocultar(); // 🔹 cerrar automáticamente
                                 return;
                             }
                             conteo++;
@@ -164,15 +187,22 @@ public:
         window.draw(fondo);
         window.draw(textoTitulo);
 
-        for (const auto& boton : botonesMercenarios) {
-            window.draw(boton);
+        if (sinDisponibles) {
+            window.draw(textoMensaje);
+            window.draw(botonCerrar);
+            window.draw(textoCerrar);
         }
+        else {
+            for (const auto& boton : botonesMercenarios) {
+                window.draw(boton);
+            }
 
-        for (const auto& texto : textosMercenarios) {
-            window.draw(texto);
+            for (const auto& texto : textosMercenarios) {
+                window.draw(texto);
+            }
+
+            window.draw(textoMensaje);
         }
-
-        window.draw(textoMensaje);
     }
 
     void SetPosicion(float x, float y) {

@@ -44,8 +44,9 @@ public:
 		return ataque;
 	}
 	void setterArma(int ataqueArma) {
-		ataque=ataque + ataqueArma;
+		ataque = 1 + ataqueArma;
 	}
+
 	void imprimirEstado() {
 		cout << "Vida: " << vida << "/" << vidaTotal << ", Ataque: " << ataque << endl;
 	}

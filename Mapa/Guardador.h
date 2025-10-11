@@ -1,4 +1,4 @@
-#ifndef GUARDADOR_H
+﻿#ifndef GUARDADOR_H
 #define GUARDADOR_H
 
 #include <fstream>
@@ -6,6 +6,7 @@
 #include "Jugador.h"
 #include "Mochila.h"
 #include "Party.h"
+#include "Armas.h"
 
 using namespace std;
 
@@ -14,23 +15,24 @@ public:
     struct DatosGuardados {
         int nivel;
         int posX, posY;
-        int vidaJugador, vidaTotalJugador;
-        int ataqueJugador;
+        int vidaJugador, vidaTotalJugador, ataqueJugador;
         vector<Arma> armasInventario;
-        vector<string> nombresAliados;
+        vector<pair<string, Arma>> aliados; // nombre + arma equipada
     };
 
+    // ✅ Guardar datos completos
     static bool Guardar(const string& archivo, int nivel, int posX, int posY,
         Jugador& jugador, Mochila& mochila, Party& party) {
+
         ofstream file(archivo);
         if (!file.is_open()) return false;
 
-        // Guardar datos del jugador
+        // Datos del jugador
         file << nivel << "\n";
         file << posX << " " << posY << "\n";
         file << jugador.vida << " " << jugador.vidaTotal << " " << jugador.ataque << "\n";
 
-        // Guardar armas del inventario
+        // Guardar inventario
         file << mochila.GetCantidadArmas() << "\n";
         for (int i = 0; i < mochila.GetCantidadArmas(); i++) {
             Arma arma = mochila.ObtenerArma(i);
@@ -41,20 +43,22 @@ public:
         file << party.obtenerNumCompaneros() << "\n";
         for (int i = 0; i < party.obtenerNumCompaneros(); i++) {
             auto aliado = party.obtenerCompanero(i);
-            file << aliado->getNombre() << "\n";
+            Arma armaAliado = aliado->getArma();
+            file << aliado->getNombre() << "|" << armaAliado.nombre
+                 << "|" << armaAliado.dano << "|" << armaAliado.precio << "\n";
         }
 
         file.close();
         return true;
     }
 
+    // ✅ Cargar datos completos
     static bool Cargar(const string& archivo, DatosGuardados& datos) {
         ifstream file(archivo);
         if (!file.is_open()) return false;
 
         string linea;
 
-        // Cargar nivel y posici�n
         getline(file, linea);
         datos.nivel = stoi(linea);
 
@@ -62,32 +66,35 @@ public:
         stringstream ss(linea);
         ss >> datos.posX >> datos.posY;
 
-        // Cargar datos del jugador
         getline(file, linea);
         stringstream ss2(linea);
         ss2 >> datos.vidaJugador >> datos.vidaTotalJugador >> datos.ataqueJugador;
 
-        // Cargar armas
+        // Inventario
         getline(file, linea);
         int cantidadArmas = stoi(linea);
         for (int i = 0; i < cantidadArmas; i++) {
             getline(file, linea);
-            size_t pos1 = linea.find('|');
-            size_t pos2 = linea.find('|', pos1 + 1);
-
-            string nombre = linea.substr(0, pos1);
-            int dano = stoi(linea.substr(pos1 + 1, pos2 - pos1 - 1));
-            int precio = stoi(linea.substr(pos2 + 1));
-
+            size_t p1 = linea.find('|');
+            size_t p2 = linea.find('|', p1 + 1);
+            string nombre = linea.substr(0, p1);
+            int dano = stoi(linea.substr(p1 + 1, p2 - p1 - 1));
+            int precio = stoi(linea.substr(p2 + 1));
             datos.armasInventario.push_back(Arma(nombre, dano, precio));
         }
 
-        // Cargar aliados
+        // Aliados
         getline(file, linea);
         int cantidadAliados = stoi(linea);
         for (int i = 0; i < cantidadAliados; i++) {
             getline(file, linea);
-            datos.nombresAliados.push_back(linea);
+            stringstream ssAliado(linea);
+            string nombre, nombreArma;
+            int dano, precio;
+            getline(ssAliado, nombre, '|');
+            getline(ssAliado, nombreArma, '|');
+            ssAliado >> dano >> precio;
+            datos.aliados.push_back({ nombre, Arma(nombreArma, dano, precio) });
         }
 
         file.close();

@@ -19,7 +19,7 @@ void MatrizPj(vector<vector<int>> & matriz) {
 
 
 
-void LlenarMatrizLP(vector<vector<int>>& matriz) {
+void LlenarMatrizL1(vector<vector<int>>& matriz) {
     srand(time(0));
 
     int I = rand() % 10;
@@ -109,6 +109,266 @@ void LlenarMatrizLP(vector<vector<int>>& matriz) {
     }
 }
 
+void LlenarMatrizL2(vector<vector<int>>& matriz) {
+    srand(time(0));
+    int I = rand() % 10;
+    int J = rand() % 10;
+    //Generar Posicion Inicial
+    matriz[0][0] = -1;
+    //Generar Posicion Final
+    matriz[9][9] = -2;
+    //Generar Tavernas
+    for (int i = 3; i != 0;) {
+        if (matriz[I][J] == 0) {
+            matriz[I][J] = 2;
+            I = rand() % 10;
+            J = rand() % 10;
+            i--;
+        }
+        else {
+            I = rand() % 10;
+            J = rand() % 10;
+        }
+
+    }
+    //generar cofres
+    for (int i = 10; i != 0;) {
+        if (matriz[I][J] == 0) {
+            matriz[I][J] = 1;
+            I = rand() % 10;
+            J = rand() % 10;
+            i--;
+        }
+        else {
+            I = rand() % 10;
+            J = rand() % 10;
+        }
+
+    }
+    //Generar Posiciones de Enemigos
+    for (int i = 10; i != 0;) {
+        if (matriz[I][J] == 0) {
+            matriz[I][J] = 4;
+            I = rand() % 10;
+            J = rand() % 10;
+            i--;
+        }
+        else {
+            I = rand() % 10;
+            J = rand() % 10;
+        }
+    }
+    // Generar puntos de guardado
+    for (int i = 3; i != 0;) {
+        if (matriz[I][J] == 0) {
+            matriz[I][J] = -3;
+            I = rand() % 10;
+            J = rand() % 10;
+            i--;
+        }
+        else {
+            I = rand() % 10;
+            J = rand() % 10;
+        }
+
+    }
+}
+
+void LlenarMatrizL3(vector<vector<int>>& matriz) {
+    srand(time(0));
+    int I = rand() % 10;
+    int J = rand() % 10;
+    //Generar Posicion Inicial
+    matriz[0][0] = -1;
+    //Generar Posicion Final
+    matriz[9][9] = -2;
+    //Generar Tavernas
+    for (int i = 3; i != 0;) {
+        if (matriz[I][J] == 0) {
+            matriz[I][J] = 2;
+            I = rand() % 10;
+            J = rand() % 10;
+            i--;
+        }
+        else {
+            I = rand() % 10;
+            J = rand() % 10;
+        }
+
+    }
+    //generar cofres
+    for (int i = 10; i != 0;) {
+        if (matriz[I][J] == 0) {
+            matriz[I][J] = 1;
+            I = rand() % 10;
+            J = rand() % 10;
+            i--;
+        }
+        else {
+            I = rand() % 10;
+            J = rand() % 10;
+        }
+
+    }
+    //Generar Posiciones de Enemigos
+    for (int i = 10; i != 0;) {
+        if (matriz[I][J] == 0) {
+            matriz[I][J] = 4;
+            I = rand() % 10;
+            J = rand() % 10;
+            i--;
+        }
+        else {
+            I = rand() % 10;
+            J = rand() % 10;
+        }
+    }
+    // Generar puntos de guardado
+    for (int i = 3; i != 0;) {
+        if (matriz[I][J] == 0) {
+            matriz[I][J] = -3;
+            I = rand() % 10;
+            J = rand() % 10;
+            i--;
+        }
+        else {
+            I = rand() % 10;
+            J = rand() % 10;
+        }
+
+    }
+}
+
+void LlenarMatrizL4(vector<vector<int>>& matriz) {
+    srand(time(0));
+    int I = rand() % 10;
+    int J = rand() % 10;
+    //Generar Posicion Inicial
+    matriz[0][0] = -1;
+    //Generar Posicion Final
+    matriz[9][9] = -2;
+    //Generar Tavernas
+    for (int i = 1; i != 0;) {
+        if (matriz[I][J] == 0) {
+            matriz[I][J] = 2;
+            I = rand() % 10;
+            J = rand() % 10;
+            i--;
+        }
+        else {
+            I = rand() % 10;
+            J = rand() % 10;
+        }
+
+    }
+    //generar cofres
+    for (int i = 5; i != 0;) {
+        if (matriz[I][J] == 0) {
+            matriz[I][J] = 1;
+            I = rand() % 10;
+            J = rand() % 10;
+            i--;
+        }
+        else {
+            I = rand() % 10;
+            J = rand() % 10;
+        }
+
+    }
+    //Generar Posiciones de Enemigos
+    for (int i = 10; i != 0;) {
+        if (matriz[I][J] == 0) {
+            matriz[I][J] = 4;
+            I = rand() % 10;
+            J = rand() % 10;
+            i--;
+        }
+        else {
+            I = rand() % 10;
+            J = rand() % 10;
+        }
+    }
+    // Generar puntos de guardado
+    for (int i = 1; i != 0;) {
+        if (matriz[I][J] == 0) {
+            matriz[I][J] = -3;
+            I = rand() % 10;
+            J = rand() % 10;
+            i--;
+        }
+        else {
+            I = rand() % 10;
+            J = rand() % 10;
+        }
+
+    }
+}
+
+void LlenarMatrizL5(vector<vector<int>>& matriz) {
+    srand(time(0));
+    int I = rand() % 10;
+    int J = rand() % 10;
+    //Generar Posicion Inicial
+    matriz[0][0] = -1;
+    //Generar Posicion Final
+    matriz[9][9] = -4;
+    //Generar Tavernas
+    for (int i = 3; i != 0;) {
+        if (matriz[I][J] == 0) {
+            matriz[I][J] = 2;
+            I = rand() % 10;
+            J = rand() % 10;
+            i--;
+        }
+        else {
+            I = rand() % 10;
+            J = rand() % 10;
+        }
+
+    }
+    //generar cofres
+    for (int i = 10; i != 0;) {
+        if (matriz[I][J] == 0) {
+            matriz[I][J] = 1;
+            I = rand() % 10;
+            J = rand() % 10;
+            i--;
+        }
+        else {
+            I = rand() % 10;
+            J = rand() % 10;
+        }
+
+    }
+    //Generar Posiciones de Enemigos
+    for (int i = 10; i != 0;) {
+        if (matriz[I][J] == 0) {
+            matriz[I][J] = 4;
+            I = rand() % 10;
+            J = rand() % 10;
+            i--;
+        }
+        else {
+            I = rand() % 10;
+            J = rand() % 10;
+        }
+    }
+    // Generar puntos de guardado
+    for (int i = 3; i != 0;) {
+        if (matriz[I][J] == 0) {
+            matriz[I][J] = -3;
+            I = rand() % 10;
+            J = rand() % 10;
+            i--;
+        }
+        else {
+            I = rand() % 10;
+            J = rand() % 10;
+        }
+
+    }
+}
+
 
 void imprimirMatriz(vector<vector<int>>& matriz) {
     for (int i = 0; i < tam; i++) {
@@ -162,6 +422,9 @@ int validacionOb(vector<vector<int>>& matriz, int& x, int& y) {
         cout << "¡Has llegado al final del nivel!" << endl;
 		return 2;
     }
+    else if (matriz[x][y] == -4) {
+        return 3;
+	}
     
 }
 

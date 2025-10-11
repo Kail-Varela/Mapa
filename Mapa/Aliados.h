@@ -1,13 +1,10 @@
 #ifndef ALIADOS_H
 #define ALIADOS_H
 
-
-
 #include <string>
 #include <iostream>
 #include <vector>
 #include "Armas.h"
-
 
 using namespace std;
 
@@ -53,10 +50,7 @@ public:
         if (vida > 30) vida = 30;
     }
 
-    // ELIMINA ESTA SECCIÓN COMPLETA:
-    // vector<Companero> companerosDisponibles = { ... };
-
-    // Convierte CrearCompanero en STATIC
+    // Método STATIC para crear compañeros predefinidos
     static Companero CrearCompanero(int indice) {
         switch (indice) {
         case 0:
@@ -70,4 +64,5 @@ public:
         }
     }
 };
+
 #endif // ALIADOS_H

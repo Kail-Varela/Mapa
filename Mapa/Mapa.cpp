@@ -7,8 +7,6 @@
 #include "Guardador.h"
 #include "Taberna.h"
 
-//Carlos
-
 using namespace std;
 using namespace sf;
 
@@ -39,11 +37,19 @@ void CargarNivel(vector<vector<int>>& nivel, int numeroNivel) {
     nivel = CrearMatriz();
     switch (numeroNivel) {
     case 1:
+        LlenarMatrizL1(nivel);
+		break;
     case 2:
+        LlenarMatrizL2(nivel);
+		break;
     case 3:
+		LlenarMatrizL3(nivel);
+		break;
     case 4:
+        LlenarMatrizL4(nivel);
+		break;
     case 5:
-        LlenarMatrizLP(nivel);
+        LlenarMatrizL5(nivel);
         break;
     }
 }
@@ -83,9 +89,18 @@ void RealizarMovimiento(vector<vector<int>>& TpjM, vector<vector<int>>& vision,
 }
 
 // Función para verificar enemigo después del movimiento
-bool VerificarEnemigo(vector<vector<int>>& NivelActivo, int jY, int jX) {
-    if (NivelActivo[jY][jX] == 4) {
+
+bool VerificarEnemigo(vector<vector<int>>& NivelActivo, vector<vector<int>>& vision, int jY, int jX) {
+    if (NivelActivo[jY][jX] == 4 && vision[jY][jX] == 1) {
         NivelActivo[jY][jX] = 0;
+        return true;
+    }
+    return false;
+}
+
+bool VerificarBoss(vector<vector<int>>& NivelActivo, vector<vector<int>>& vision, int jY, int jX) {
+    if (NivelActivo[jY][jX] == -4 && vision[jY][jX] == 1) {
+        NivelActivo[jY][jX] = 0; // elimina la casilla del boss tras entrar al combate
         return true;
     }
     return false;
@@ -98,8 +113,8 @@ void ProcesarEventosCasilla(vector<vector<int>>& NivelActivo, int jY, int jX,
     int resultado = validacionNo(NivelActivo, jY, jX);
     if (resultado == 1) {
         NivelActivo[jY][jX] = 0;
-		Cofre cofre(&mochila, nivelActual, &jugador);
-		cofre.AbrirCofre();
+        Cofre cofre(&mochila, nivelActual, &jugador);
+        cofre.AbrirCofre();
         cout << "¡Has abierto un cofre!" << endl;
     }
     else if (resultado == 2) {
@@ -190,13 +205,19 @@ int main() {
         cout << "✓ Fuente cargada correctamente desde: " << fontPath << endl;
     }
 
-    Party* party = nullptr;
+    
+    Party* party = new Party(nullptr);
+
+    
     Mochila mochila(jugador, party, 10, &font);
     mochila.CentrarEnPantalla(1600, 900);
 
-    party = new Party(&mochila);
+    
+    party->setInventario(&mochila);
 
+    
     mochila.AgregarArma(Arma("Libro de hechizos para principiantes", 3, 1));
+
 
     // ============================================
     // SISTEMA DE SALVADO
@@ -239,13 +260,13 @@ int main() {
         cout << "Modo Dios ACTIVADO: Vida y Ataque máximos." << endl;
 
         if (party->hayEspacio()) {
-            party->reclutarCompanero(make_shared<Companero>("Garen", 30, 1, Arma("Espada de Hierro", 5, 50)));
+            party->reclutarCompanero(make_shared<Companero>(Companero::CrearCompanero(0)));
         }
         if (party->hayEspacio()) {
-            party->reclutarCompanero(make_shared<Companero>("Apolo", 20, 2, Arma("Arco de Madera", 4, 40)));
+            party->reclutarCompanero(make_shared<Companero>(Companero::CrearCompanero(1)));
         }
         if (party->hayEspacio()) {
-            party->reclutarCompanero(make_shared<Companero>("Pucci", 15, 4, Arma("Libro de Hechizos", 6, 60)));
+            party->reclutarCompanero(make_shared<Companero>(Companero::CrearCompanero(2)));
         }
 
         mochila.AgregarArma(Arma("Excálibur", 25, 300));
@@ -263,11 +284,11 @@ int main() {
     // Cofres
     Cofre cofre(&mochila, nivelActual, &jugador);
 
-	//texturas de punto de guardado
-	Texture TguardadoSprite;
+    //texturas de punto de guardado
+    Texture TguardadoSprite;
     if (!TguardadoSprite.loadFromFile(assets.getTexturePath("Fogata.png"))) {
     }
-	Sprite spriteGuardado;
+    Sprite spriteGuardado;
 
     // crear matriz rango de vision
     vector<vector<int>> vision;
@@ -320,8 +341,48 @@ int main() {
         cerr << "Error cargando fondo de combate" << endl;
     }
 
-    Texture Tcofre, Ttaverna, Tenemigo, Tposicionfinal, Tguardado;
-    Texture TenemigoSprites[9];
+    // ============================================
+    // TEXTURAS DE ENEMIGOS CON SKINS ALEATORIAS
+    // ============================================
+    vector<string> skinsEnemigos = {
+        "Eiz.png",
+        "Ziz.png",
+        "Siz.png"
+    };
+   
+	//Texturas del Boss
+	Texture Tboss;
+	if (!Tboss.loadFromFile(assets.getTexturePath("Liz.png"))) {
+		cerr << "Error cargando: " << assets.getTexturePath("Liz.png") << endl;
+	}
+	Sprite spriteBoss;
+	spriteBoss.setTexture(Tboss);
+
+
+
+
+    vector<Texture> texturaEnemigos(skinsEnemigos.size());
+
+    // Cargar todas las texturas de enemigos
+    for (int i = 0; i < skinsEnemigos.size(); i++) {
+        if (!texturaEnemigos[i].loadFromFile(assets.getTexturePath(skinsEnemigos[i]))) {
+            cerr << "Error cargando: " << skinsEnemigos[i] << endl;
+        }
+    }
+
+    // Matriz para recordar qué skin tiene cada enemigo
+    vector<vector<int>> skinsPorPosicion(10, vector<int>(10, -1));
+
+    // Asignar skins aleatorias a enemigos del nivel inicial
+    for (int i = 0; i < 10; i++) {
+        for (int j = 0; j < 10; j++) {
+            if (NivelActivo[i][j] == 4) { // Es un enemigo
+                skinsPorPosicion[i][j] = rand() % skinsEnemigos.size();
+            }
+        }
+    }
+
+    Texture Tcofre, Ttaverna;
     Texture TpjA[9];
     Texture TpjAb[9];
     Texture TpjD[9];
@@ -331,24 +392,6 @@ int main() {
     if (!Ttaverna.loadFromFile(assets.getTexturePath("Taverna.png"))) {
         cerr << "Error cargando taverna.png" << endl;
     }
-
-    // Arreglo con los nombres de las diferentes skins de enemigos
-    vector<string> skinsEnemigos = {
-        "Eiz.png",
-        "Ziz.png",
-        "Siz.png",
-        
-    };
-
-    Texture texturaEnemigos[3]; // Ajusta el tamaño según cuántas skins tengas
-
-    // Cargar todas las texturas de enemigos
-    for (int i = 0; i < skinsEnemigos.size(); i++) {
-        if (!texturaEnemigos[i].loadFromFile(assets.getTexturePath(skinsEnemigos[i]))) {
-            cerr << "Error cargando: " << skinsEnemigos[i] << endl;
-        }
-    }
-
 
     for (int i = 0; i < 9; i++) {
         string num = to_string(i + 1);
@@ -375,7 +418,7 @@ int main() {
     Sprite spriteCofre;
     Sprite sprite;
     Sprite spriteTaverna;
-	Sprite spriteEnemigo;
+    Sprite spriteEnemigo;
 
     Texture dadoTextureR[6];
     Texture dadoTextureB[6];
@@ -443,7 +486,7 @@ int main() {
     // ============================================
     // BOTONES
     // ============================================
-    BotonCallBack Binventario(77.f, 650.f, 200, 50, "Inventario", font, 30, [&]() {
+    BotonCallBack Binventario(75.f, 245.f, 200, 50, "Inventario", font, 30, [&]() {
         if (mochila.EsVisible()) {
             mochila.Ocultar();
         }
@@ -506,6 +549,34 @@ int main() {
 
     while (window.isOpen()) {
 
+        if (jugador.vida <= 0) {
+        
+
+            // Reiniciar nivel y variables
+            nivelActual = 1;
+            jX = 0;
+            jY = 0;
+            jugador.vidaTotal = 3;
+            jugador.vida = jugador.vidaTotal;
+            jugador.ataque = 1;
+
+            // Recrear matrices
+            CargarNivel(NivelActivo, nivelActual);
+            TpjM = CrearMatriz();
+            MatrizPj(TpjM);
+            vision = CrearMatriz();
+            Rvision(vision);
+            MoverVision(vision, jY, jX, 's');
+            estadoActual = ESPERANDO_TIRAR;
+            tiradasRestantes = MAX_TIRADAS_POR_NIVEL;
+
+            // Guardar automáticamente la partida
+            Guardador::Guardar("savegame.txt", nivelActual, jX, jY, jugador, mochila, *party);
+
+            // Breve pausa para no saturar la consola
+            sf::sleep(sf::seconds(1.0f));
+        }
+
         if (relojS.getElapsedTime().asSeconds() >= tiempoAnimacion) {
             indice = (indice + 1) % 8;
             relojS.restart();
@@ -527,7 +598,6 @@ int main() {
                     }
                 }
             }
-
             else {
                 if (NivelActivo[jY][jX] == -2) {
                     if (nivelActual < TOTAL_NIVELES) {
@@ -545,6 +615,15 @@ int main() {
                         estadoActual = ESPERANDO_TIRAR;
                         tiradasRestantes = MAX_TIRADAS_POR_NIVEL;
                         imprimirMatriz(NivelActivo);
+
+                        // Asignar skins aleatorias a enemigos del nuevo nivel
+                        for (int i = 0; i < 10; i++) {
+                            for (int j = 0; j < 10; j++) {
+                                if (NivelActivo[i][j] == 4) {
+                                    skinsPorPosicion[i][j] = rand() % skinsEnemigos.size();
+                                }
+                            }
+                        }
                     }
                     else {
                         cout << "¡FELICIDADES! Has completado todos los niveles del juego." << endl;
@@ -591,10 +670,12 @@ int main() {
                                     cout << "Movimientos restantes Dado 1: " << movimientosRestantesDado1 << endl;
                                     imprimirMatriz(NivelActivo);
 
-                                    if (VerificarEnemigo(NivelActivo, jY, jX)) {
-                                        enBatalla = true;
 
+                                    if (VerificarEnemigo(NivelActivo, vision, jY, jX)) {
+                                        enBatalla = true;
                                         sistemaCombate = new SistemaCombate(&jugador, party, &font);
+
+
 
                                         // CRÍTICO: Crear enemigos ANTES de que el constructor llame IniciarCombate
                                         sistemaCombate->cantidadEnemigos = (rand() % 2) + 1; // 1-2 enemigos
@@ -606,6 +687,23 @@ int main() {
                                         for (int i = sistemaCombate->cantidadEnemigos; i < 3; i++) {
                                             sistemaCombate->enemigos[i] = nullptr;
                                         }
+                                        sistemaCombate->ActualizarSprites();
+                                    }
+                                    else if (VerificarBoss(NivelActivo, vision, jY, jX)) {
+                                        enBatalla = true;
+                                        sistemaCombate = new SistemaCombate(&jugador, party, &font);
+
+                                        // 👑 Solo 1 enemigo: el Boss
+                                        sistemaCombate->cantidadEnemigos = 1;
+                                        sistemaCombate->enemigos[0] = new Boss(nivelActual);
+
+                                        // Aseguramos que los demás espacios estén vacíos
+                                        for (int i = 1; i < 3; i++) {
+                                            sistemaCombate->enemigos[i] = nullptr;
+                                        }
+
+                                        // Iniciar combate con fondo negro y sprite del jefe
+                                        sistemaCombate->IniciarCombateBoss();
                                     }
 
                                     if (movimientosRestantesDado1 == 0) {
@@ -634,9 +732,10 @@ int main() {
                                     cout << "Movimientos restantes Dado 2: " << movimientosRestantesDado2 << endl;
                                     imprimirMatriz(NivelActivo);
 
-                                    if (VerificarEnemigo(NivelActivo, jY, jX)) {
-                                        enBatalla = true;
+									MoverVision(vision, jY, jX, direccionActualDado2);
 
+                                    if (VerificarEnemigo(NivelActivo, vision, jY, jX)) {
+                                        enBatalla = true;
                                         sistemaCombate = new SistemaCombate(&jugador, party, &font);
 
                                         // Crear enemigos según nivel
@@ -647,6 +746,17 @@ int main() {
 
                                         // Inicializar punteros restantes
                                         for (int i = sistemaCombate->cantidadEnemigos; i < 3; i++) {
+                                            sistemaCombate->enemigos[i] = nullptr;
+                                        }
+                                        sistemaCombate->ActualizarSprites();
+                                    }
+                                    else if (VerificarBoss(NivelActivo, vision, jY, jX)) {
+                                        enBatalla = true;
+                                        sistemaCombate = new SistemaCombate(&jugador, party, &font);
+
+                                        sistemaCombate->cantidadEnemigos = 1;
+                                        sistemaCombate->enemigos[0] = new Boss(nivelActual);
+                                        for (int i = 1; i < 3; i++) {
                                             sistemaCombate->enemigos[i] = nullptr;
                                         }
                                     }
@@ -685,13 +795,12 @@ int main() {
             window.draw(VidaJugador);
             fondoCombate.drawFirst(window, offsetX, offsetY);
             window.draw(Sbarra);
-            sistemaCombate->Actualizar();
             sistemaCombate->Dibujar(window);
         }
         else {
             // Modo exploración normal
             grid.drawFirst(window, offsetX, offsetY);
-
+            
             // Calcular la posición real del jugador con offset
             int pjPosX = jX * casillaW + offsetX;
             int pjPosY = jY * casillaH + offsetY;
@@ -721,20 +830,33 @@ int main() {
                             spriteTaverna.setPosition(Posx + 10, Posy);
                             window.draw(spriteTaverna);
                             break;
-                        case 4:
-							spriteEnemigo.setTexture(texturaEnemigos[2]);
-							spriteEnemigo.setScale(1.5, 1.5);
-							spriteEnemigo.setPosition(Posx+30, Posy+10);
-							window.draw(spriteEnemigo);
+                        case -4:
+                            spriteEnemigo.setTexture(Tboss);
+                            spriteEnemigo.setScale(2.0f, 2.0f);
+                            spriteEnemigo.setPosition(Posx, Posy);
+                            window.draw(spriteEnemigo);
                             break;
+                        case 4: // Enemigo
+                        {
+                            int skinIndex = skinsPorPosicion[i][j];
+                            if (skinIndex >= 0 && skinIndex < texturaEnemigos.size()) {
+                                spriteEnemigo.setTexture(texturaEnemigos[skinIndex]);
+                                spriteEnemigo.setScale(1.5f, 1.5f);
+                                spriteEnemigo.setPosition(Posx + 30, Posy + 10);
+                                window.draw(spriteEnemigo);
+                            }
+                        }
+                        break;
+
                         case -2:
                             break;
                         case -3:
-							spriteGuardado.setTexture(TguardadoSprite);
-							spriteGuardado.setScale(0.08f, 0.08f);
-							spriteGuardado.setPosition(Posx + 30, Posy + 20);
-							window.draw(spriteGuardado);
+                            spriteGuardado.setTexture(TguardadoSprite);
+                            spriteGuardado.setScale(0.08f, 0.08f);
+                            spriteGuardado.setPosition(Posx + 40, Posy + 20);
+                            window.draw(spriteGuardado);
                             break;
+                        
                         }
                     }
                 }
@@ -837,7 +959,7 @@ int main() {
 
             // Mostrar botones
             Binventario.draw(window);
-            BGuardar.draw(window);
+            
 
             // Solo mostrar botón de dados cuando se puede usar
             if (estadoActual == ESPERANDO_TIRAR && tiradasRestantes > 0) {

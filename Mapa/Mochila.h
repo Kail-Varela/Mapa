@@ -115,6 +115,9 @@ public:
     int GetCantidadArmas() const {
         return armas.size();
     }
+    const vector<Arma>& ObtenerArmas() const {
+        return armas;
+    }
 
     // Verificar si la mochila está llena
     bool EstaLlena() const {

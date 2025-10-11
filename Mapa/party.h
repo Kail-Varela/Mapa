@@ -27,7 +27,9 @@ public:
         }
         companeros.push_back(nuevo);
     }
-
+    void setInventario(Mochila* inventario) {
+        inventarioGlobal = inventario;
+    }
     // Obtener un compañero por índice
     shared_ptr<Companero> obtenerCompanero(int indice) {
         if (indice >= 0 && indice < companeros.size()) {
