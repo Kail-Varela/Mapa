@@ -16,7 +16,7 @@ enum EstadoCombate {
     FIN_DERROTA
 };
 
-class SistemaCombateMejorado {
+class SistemaCombate {
 public:
     Jugador* jugador;
     Party* party;
@@ -41,11 +41,15 @@ public:
     Text textoPartyEstado;
     Text textoEnemigosEstado;
 
-    SistemaCombateMejorado(Jugador* j, Party* p, Font* f)
+
+
+    SistemaCombate(Jugador* j, Party* p, Font* f)
         : jugador(j), party(p), fuente(f), cantidadEnemigos(0), estado(INICIANDO) {
 
-        // Crear enemigos (se generan aleatorios según nivel)
-        // TODO: Aquí iría la generación de enemigos según el nivel
+        // Inicializar enemigos a nullptr
+        for (int i = 0; i < 3; i++) {
+            enemigos[i] = nullptr;
+        }
 
         if (fuente) {
             textoEstado.setFont(*fuente);
@@ -68,11 +72,20 @@ public:
         fondoCombate.setSize(Vector2f(1600.f, 900.f));
         fondoCombate.setFillColor(Color(0, 0, 0, 200));
 
-        IniciarCombate();
+        // NO llamar IniciarCombate() aquí - se llamará en Actualizar()
     }
 
     void IniciarCombate() {
-        estado = INICIANDO;
+        if (estado != INICIANDO) {
+            return; // Ya se inició
+        }
+
+        if (cantidadEnemigos == 0) {
+            estado = VICTORIA;
+            textoEstado.setString("NO HAY ENEMIGOS");
+            return;
+        }
+
         textoEstado.setString("COMBATE INICIADO");
 
         // Determinar quién comienza (50/50)
@@ -87,6 +100,13 @@ public:
     }
 
     void TurnoJugador() {
+        // PROTECCIÓN CRÍTICA
+        if (cantidadEnemigos == 0) {
+            estado = VICTORIA;
+            textoEstado.setString("¡VICTORIA! No hay enemigos");
+            return;
+        }
+
         if (party->obtenerNumCompaneros() > 0) {
             // Seleccionar aliado aleatorio
             int indiceAliado = rand() % (party->obtenerNumCompaneros() + 1);
@@ -97,34 +117,40 @@ public:
 
                 // Seleccionar enemigo aleatorio
                 int indiceEnemigo = rand() % cantidadEnemigos;
-                enemigos[indiceEnemigo]->vida -= dano;
+                if (enemigos[indiceEnemigo]) {
+                    enemigos[indiceEnemigo]->vida -= dano;
 
-                textoEstado.setString(aliado->getNombre() + " ataca a " +
-                    enemigos[indiceEnemigo]->nombre + " por " + to_string(dano) + " de daño");
+                    textoEstado.setString(aliado->getNombre() + " ataca a " +
+                        enemigos[indiceEnemigo]->nombre + " por " + to_string(dano) + " de daño");
+                }
             }
             else {
                 // Ataca el jugador
                 int dano = jugador->ataque;
                 int indiceEnemigo = rand() % cantidadEnemigos;
-                enemigos[indiceEnemigo]->vida -= dano;
+                if (enemigos[indiceEnemigo]) {
+                    enemigos[indiceEnemigo]->vida -= dano;
 
-                textoEstado.setString("Jugador ataca a " +
-                    enemigos[indiceEnemigo]->nombre + " por " + to_string(dano) + " de daño");
+                    textoEstado.setString("Jugador ataca a " +
+                        enemigos[indiceEnemigo]->nombre + " por " + to_string(dano) + " de daño");
+                }
             }
         }
         else {
             // Solo el jugador
             int dano = jugador->ataque;
             int indiceEnemigo = rand() % cantidadEnemigos;
-            enemigos[indiceEnemigo]->vida -= dano;
+            if (enemigos[indiceEnemigo]) {
+                enemigos[indiceEnemigo]->vida -= dano;
 
-            textoEstado.setString("Jugador ataca por " + to_string(dano) + " de daño");
+                textoEstado.setString("Jugador ataca por " + to_string(dano) + " de daño");
+            }
         }
 
         // Verificar si ganamos
         bool ganamos = true;
         for (int i = 0; i < cantidadEnemigos; i++) {
-            if (enemigos[i]->vida > 0) {
+            if (enemigos[i] && enemigos[i]->vida > 0) {
                 ganamos = false;
                 break;
             }
@@ -140,8 +166,14 @@ public:
     }
 
     void TurnoEnemigo() {
+        // PROTECCIÓN CRÍTICA
+        if (cantidadEnemigos == 0) {
+            estado = TURNO_JUGADOR;
+            return;
+        }
+
         for (int i = 0; i < cantidadEnemigos; i++) {
-            if (enemigos[i]->vida > 0) {
+            if (enemigos[i] && enemigos[i]->vida > 0) {
                 int dano = enemigos[i]->ataque;
 
                 // Seleccionar objetivo aleatorio
@@ -168,6 +200,11 @@ public:
     }
 
     void Actualizar() {
+        // Solo procesar si el combate NO ha terminado
+        if (estado == VICTORIA || estado == DERROTA) {
+            return;
+        }
+
         switch (estado) {
         case INICIANDO:
             IniciarCombate();
@@ -198,7 +235,7 @@ public:
         // Mostrar estado de enemigos
         string estadoEnemigos = "ENEMIGOS:\n";
         for (int i = 0; i < cantidadEnemigos; i++) {
-            if (enemigos[i]->vida > 0) {
+            if (enemigos[i] && enemigos[i]->vida > 0) {
                 estadoEnemigos += enemigos[i]->nombre + " - Vida: " + to_string(enemigos[i]->vida) + "\n";
             }
         }
@@ -216,7 +253,7 @@ public:
         return (estado == VICTORIA || estado == DERROTA);
     }
 
-    ~SistemaCombateMejorado() {
+    ~SistemaCombate() {
         for (int i = 0; i < 3; i++) {
             if (enemigos[i]) delete enemigos[i];
         }

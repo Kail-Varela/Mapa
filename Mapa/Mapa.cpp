@@ -96,6 +96,8 @@ void ProcesarEventosCasilla(vector<vector<int>>& NivelActivo, int jY, int jX,
     int resultado = validacionNo(NivelActivo, jY, jX);
     if (resultado == 1) {
         NivelActivo[jY][jX] = 0;
+		Cofre cofre(&mochila, nivelActual, &jugador);
+		cofre.AbrirCofre();
         cout << "¡Has abierto un cofre!" << endl;
     }
     else if (resultado == 2) {
@@ -154,7 +156,7 @@ int main() {
     AssetManager assets("assets");
 
     // Cargar fuente
-    Font font;
+    sf::Font font;
     string fontPath = assets.getFontPath("Minecraft.ttf");
     cout << "Intentando cargar fuente desde: " << fontPath << endl;
     cout << "Archivo existe: " << (fs::exists(fontPath) ? "SÍ" : "NO") << endl;
@@ -311,7 +313,7 @@ int main() {
     }
 
     Texture Tcofre, Ttaverna, Tenemigo, Tposicionfinal, Tguardado;
-    Texture TenemigoSprites[4];
+    Texture TenemigoSprites[9];
     Texture TpjA[9];
     Texture TpjAb[9];
     Texture TpjD[9];
@@ -322,13 +324,13 @@ int main() {
         cerr << "Error cargando taverna.png" << endl;
     }
 
-    string nombresEnemigos[4] = { "Enemigo1.png", "Enemigo2.png", "Enemigo3.png", "Enemigo4.png" };
-    for (int i = 0; i < 4; i++) {
-        string pathEnemigo = assets.getTexturePath(nombresEnemigos[i]);
-        if (!TenemigoSprites[i].loadFromFile(pathEnemigo)) {
-            cerr << "Error cargando: " << pathEnemigo << endl;
+    Texture nombresEnemigos[9];
+    for (int i = 0; i < 9; i++) {
+        string num = to_string(i + 1);
+        if (!nombresEnemigos[i].loadFromFile(assets.getTexturePath("A3iz" + num + ".png"))) {
         }
     }
+
 
     for (int i = 0; i < 9; i++) {
         string num = to_string(i + 1);
@@ -355,6 +357,7 @@ int main() {
     Sprite spriteCofre;
     Sprite sprite;
     Sprite spriteTaverna;
+	Sprite spriteEnemigo;
 
     Texture dadoTextureR[6];
     Texture dadoTextureB[6];
@@ -494,18 +497,19 @@ int main() {
         while (window.pollEvent(event)) {
 
             if (enBatalla && sistemaCombate) {
-                sistemaCombate->ManejarEvento(event, window);
-
                 if (event.type == Event::KeyPressed && event.key.code == Keyboard::Space) {
+                    if (!sistemaCombate->CombateTerminado()) {
+                        sistemaCombate->Actualizar();
+                    }
+
                     if (sistemaCombate->CombateTerminado()) {
                         delete sistemaCombate;
                         sistemaCombate = nullptr;
-                        delete enemigoActual;
-                        enemigoActual = nullptr;
                         enBatalla = false;
                     }
                 }
             }
+
             else {
                 if (NivelActivo[jY][jX] == -2) {
                     if (nivelActual < TOTAL_NIVELES) {
@@ -571,9 +575,19 @@ int main() {
 
                                     if (VerificarEnemigo(NivelActivo, jY, jX)) {
                                         enBatalla = true;
-                                        enemigoActual = new Enemigo(nivelActual);
-                                        sistemaCombate = new SistemaCombate(&jugador, enemigoActual, &font,
-                                            dadoTextureR, dadoTextureB, TenemigoSprites);
+
+                                        sistemaCombate = new SistemaCombate(&jugador, party, &font);
+
+                                        // CRÍTICO: Crear enemigos ANTES de que el constructor llame IniciarCombate
+                                        sistemaCombate->cantidadEnemigos = (rand() % 2) + 1; // 1-2 enemigos
+                                        for (int i = 0; i < sistemaCombate->cantidadEnemigos; i++) {
+                                            sistemaCombate->enemigos[i] = new Enemigo(nivelActual);
+                                        }
+
+                                        // Inicializar todos los punteros de enemigos a nullptr
+                                        for (int i = sistemaCombate->cantidadEnemigos; i < 3; i++) {
+                                            sistemaCombate->enemigos[i] = nullptr;
+                                        }
                                     }
 
                                     if (movimientosRestantesDado1 == 0) {
@@ -604,9 +618,19 @@ int main() {
 
                                     if (VerificarEnemigo(NivelActivo, jY, jX)) {
                                         enBatalla = true;
-                                        enemigoActual = new Enemigo(nivelActual);
-                                        sistemaCombate = new SistemaCombate(&jugador, enemigoActual, &font,
-                                            dadoTextureR, dadoTextureB, TenemigoSprites);
+
+                                        sistemaCombate = new SistemaCombate(&jugador, party, &font);
+
+                                        // Crear enemigos según nivel
+                                        sistemaCombate->cantidadEnemigos = (rand() % 2) + 1;
+                                        for (int i = 0; i < sistemaCombate->cantidadEnemigos; i++) {
+                                            sistemaCombate->enemigos[i] = new Enemigo(nivelActual);
+                                        }
+
+                                        // Inicializar punteros restantes
+                                        for (int i = sistemaCombate->cantidadEnemigos; i < 3; i++) {
+                                            sistemaCombate->enemigos[i] = nullptr;
+                                        }
                                     }
 
                                     if (movimientosRestantesDado2 == 0) {
@@ -680,6 +704,10 @@ int main() {
                             window.draw(spriteTaverna);
                             break;
                         case 4:
+							spriteEnemigo.setTexture(nombresEnemigos[indice]);
+							spriteEnemigo.setScale(1.5, 1.5);
+							spriteEnemigo.setPosition(Posx+30, Posy+10);
+							window.draw(spriteEnemigo);
                             break;
                         case -2:
                             break;
