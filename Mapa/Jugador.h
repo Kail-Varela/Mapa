@@ -32,8 +32,8 @@ public:
 			
 		}
 	}
-	void recibirDaño(int daño) {
-		vida -= daño;
+	void recibirDaÃ±o(int daÃ±o) {
+		vida -= daÃ±o;
 		if (vida < 0) {
 			bool muerte = true;
 			vida = 0;
@@ -48,7 +48,7 @@ public:
 	}
 
 	void imprimirEstado() {
-		cout << "Vida: " << vida << "/" << vidaTotal << ", Ataque: " << ataque << endl;
+		
 	}
 };
 
