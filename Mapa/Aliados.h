@@ -28,7 +28,7 @@ public:
 
     void equiparArma(const Arma& nuevaArma) {
         arma = nuevaArma;
-        cout << nombre << " ha equipado " << arma.nombre << " (Daño: " << arma.dano << ")" << endl;
+       
     }
 
     void desequiparArma() {
@@ -50,7 +50,7 @@ public:
         if (vida > 30) vida = 30;
     }
 
-    // Método STATIC para crear compañeros predefinidos
+    // MÃ©todo STATIC para crear compaÃ±eros predefinidos
     static Companero CrearCompanero(int indice) {
         switch (indice) {
         case 0:
