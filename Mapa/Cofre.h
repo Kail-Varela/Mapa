@@ -44,8 +44,8 @@ public:
             if (mochila) {
                 mochila->AgregarArma(armaObtenida);
             }
-            cout << "✓ Has encontrado: " << armaObtenida.nombre
-                << " (Daño: " << armaObtenida.dano << ")" << endl;
+             << " (Daño: " << armaObtenida.dano << ")" << endl;
+                
         }
         else if (tipo == 1) {  // Ps extra
             if (jugador) {  // Verificar que el jugador no sea nullptr
@@ -56,7 +56,7 @@ public:
         else if (tipo == 2) {  // Cura
             if (jugador) {  // Verificar que el jugador no sea nullptr
                 jugador->cura();
-                cout << "✓ Has encontrado una pocion de cura!" << endl;
+                
             }
         }
     }
