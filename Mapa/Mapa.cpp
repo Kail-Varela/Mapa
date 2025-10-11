@@ -7,6 +7,8 @@
 #include "Guardador.h"
 #include "Taberna.h"
 
+//Carlos
+
 using namespace std;
 using namespace sf;
 
