@@ -115,20 +115,20 @@ void ProcesarEventosCasilla(vector<vector<int>>& NivelActivo, int jY, int jX,
         NivelActivo[jY][jX] = 0;
         Cofre cofre(&mochila, nivelActual, &jugador);
         cofre.AbrirCofre();
-        cout << "¡Has abierto un cofre!" << endl;
+       
     }
     else if (resultado == 2) {
-        cout << "¡Bienvenido a la taberna!" << endl;
+        
         taberna.Mostrar();
         taberna.CentrarEnPantalla(1600, 900);
         NivelActivo[jY][jX] = 0;
         jugador.vida = jugador.vidaTotal;
     }
     else if (resultado == 4) {
-        cout << "Guardando partida..." << endl;
+        
         NivelActivo[jY][jX] = 0;
         Guardador::Guardar("savegame.txt", nivelActual, jXpos, jYpos, jugador, mochila, party);
-        cout << "¡Partida guardada!" << endl;
+        
     }
 }
 
@@ -155,14 +155,14 @@ bool IntentarMovimiento(vector<vector<int>>& TpjM, vector<vector<int>>& vision,
 
     char direccionOpuesta = ObtenerDireccionOpuesta(direccionActual);
     if (direccionOpuesta != '\0' && MovimientoValido(jY, jX, direccionOpuesta)) {
-        cout << "¡Golpeaste una pared! Rebotando en dirección opuesta: " << direccionOpuesta << endl;
+       
         direccionActual = direccionOpuesta;
         RealizarMovimiento(TpjM, vision, jY, jX, direccionOpuesta,
             Tpj, TpjA, TpjAb, TpjD, TpjI);
         return true;
     }
 
-    cout << "¡No hay espacio para rebote! Movimiento bloqueado." << endl;
+    
     return false;
 }
 
@@ -175,12 +175,11 @@ int main() {
     // Cargar fuente
     sf::Font font;
     string fontPath = assets.getFontPath("Minecraft.ttf");
-    cout << "Intentando cargar fuente desde: " << fontPath << endl;
-    cout << "Archivo existe: " << (fs::exists(fontPath) ? "SÍ" : "NO") << endl;
+   
 
     if (!font.loadFromFile(fontPath)) {
-        cerr << "✗ Error: No se pudo cargar la fuente desde: " << fontPath << endl;
-        cerr << "Intentando con fuente del sistema..." << endl;
+        cerr << "Error: No se pudo cargar la fuente desde: " << fontPath << endl;
+        cerr << "Intentando con fuente del sistema" << endl;
 
         vector<string> fontsPrueba = {
             "C:\\Windows\\Fonts\\arial.ttf",
@@ -191,7 +190,7 @@ int main() {
         bool fontCargada = false;
         for (const auto& rutaFuente : fontsPrueba) {
             if (font.loadFromFile(rutaFuente)) {
-                cout << "✓ Fuente cargada desde: " << rutaFuente << endl;
+                
                 fontCargada = true;
                 break;
             }
@@ -202,7 +201,7 @@ int main() {
         }
     }
     else {
-        cout << "✓ Fuente cargada correctamente desde: " << fontPath << endl;
+        
     }
 
     
@@ -219,14 +218,14 @@ int main() {
     mochila.AgregarArma(Arma("Libro de hechizos para principiantes", 3, 1));
 
 
-    // ============================================
+   
     // SISTEMA DE SALVADO
-    // ============================================
+ 
     Guardador::DatosGuardados datosGuardados;
     string archivoSavegame = "savegame.txt";
     bool cargarPartida = false;
 
-    // Variables de nivel (declaradas aquí para usarlas en la carga)
+    // Variables de nivel declaradas para usarlas en la carga
     int nivelActual = 1;
     int jX = 0;
     int jY = 0;
@@ -243,21 +242,21 @@ int main() {
         }
     }
 
-    // ============================================
+    
     // CREAR TABERNA
-    // ============================================
+
     Taberna taberna(party, &font);
     taberna.CentrarEnPantalla(1600, 900);
 
-    // ============================================
+
     // CHEAT CODE 
-    // ============================================
+  
     bool godMode = false;
     if (godMode) {
         jugador.vida = 200;
         jugador.vidaTotal = 200;
         jugador.ataque = 50;
-        cout << "Modo Dios ACTIVADO: Vida y Ataque máximos." << endl;
+     
 
         if (party->hayEspacio()) {
             party->reclutarCompanero(make_shared<Companero>(Companero::CrearCompanero(0)));
@@ -341,9 +340,9 @@ int main() {
         cerr << "Error cargando fondo de combate" << endl;
     }
 
-    // ============================================
+    
     // TEXTURAS DE ENEMIGOS CON SKINS ALEATORIAS
-    // ============================================
+    
     vector<string> skinsEnemigos = {
         "Eiz.png",
         "Ziz.png",
@@ -483,9 +482,9 @@ int main() {
     TextoTiradas.setFillColor(Color::White);
     TextoTiradas.setPosition(1330.f, 280.f);
 
-    // ============================================
+   
     // BOTONES
-    // ============================================
+   
     BotonCallBack Binventario(75.f, 245.f, 200, 50, "Inventario", font, 30, [&]() {
         if (mochila.EsVisible()) {
             mochila.Ocultar();
@@ -497,9 +496,9 @@ int main() {
 
     // Botón para guardar partida manualmente
     BotonCallBack BGuardar(77.f, 710.f, 200, 50, "Guardar", font, 30, [&]() {
-        cout << "Guardando partida..." << endl;
+       
         Guardador::Guardar("savegame.txt", nivelActual, jX, jY, jugador, mochila, *party);
-        cout << "¡Partida guardada exitosamente!" << endl;
+       
         });
 
     BotonCallBack Bdados(1330.f, 450.f, 200, 50, "Girar Dados", font, 30, [&]() {
@@ -517,13 +516,10 @@ int main() {
             direccionActualDado2 = '\0';
             tiradasRestantes--;
 
-            cout << "Tiradas restantes: " << tiradasRestantes << "/" << MAX_TIRADAS_POR_NIVEL << endl;
-            cout << "Dado 1 (Rojo): " << Dado1 << " movimientos" << endl;
-            cout << "Dado 2 (Azul): " << Dado2 << " movimientos" << endl;
-            cout << "Elige dirección para el Dado 1 (WASD)" << endl;
+           
         }
         else if (tiradasRestantes == 0) {
-            cout << "¡No tienes más tiradas! Debes avanzar al siguiente nivel o reintentar." << endl;
+           
         }
         });
 
@@ -657,7 +653,7 @@ int main() {
                             if (direccionActualDado1 == '\0') {
                                 if (MovimientoValido(jY, jX, teclaPresionada)) {
                                     direccionActualDado1 = teclaPresionada;
-                                    cout << "Dirección Dado 1 establecida: " << direccionActualDado1 << endl;
+                                    
                                 }
                             }
 
@@ -667,7 +663,7 @@ int main() {
                                     movimientosRestantesDado1--;
                                     relojMovimiento.restart();
 
-                                    cout << "Movimientos restantes Dado 1: " << movimientosRestantesDado1 << endl;
+                                   
                                     imprimirMatriz(NivelActivo);
 
 
@@ -677,7 +673,7 @@ int main() {
 
 
 
-                                        // CRÍTICO: Crear enemigos ANTES de que el constructor llame IniciarCombate
+                                        // crear enemigos ANTES de que el constructor llame IniciarCombate
                                         sistemaCombate->cantidadEnemigos = (rand() % 2) + 1; // 1-2 enemigos
                                         for (int i = 0; i < sistemaCombate->cantidadEnemigos; i++) {
                                             sistemaCombate->enemigos[i] = new Enemigo(nivelActual);
@@ -693,11 +689,11 @@ int main() {
                                         enBatalla = true;
                                         sistemaCombate = new SistemaCombate(&jugador, party, &font);
 
-                                        // 👑 Solo 1 enemigo: el Boss
+                                        // el Boss
                                         sistemaCombate->cantidadEnemigos = 1;
                                         sistemaCombate->enemigos[0] = new Boss(nivelActual);
 
-                                        // Aseguramos que los demás espacios estén vacíos
+                                       
                                         for (int i = 1; i < 3; i++) {
                                             sistemaCombate->enemigos[i] = nullptr;
                                         }
@@ -710,7 +706,7 @@ int main() {
                                         ProcesarEventosCasilla(NivelActivo, jY, jX, jugador, taberna,
                                             nivelActual, jX, jY, mochila, *party);
                                         estadoActual = MOVIENDO_DADO2;
-                                        cout << "Dado 1 completado. Elige dirección para el Dado 2 (WASD)" << endl;
+                                       
                                     }
                                 }
                             }
@@ -719,7 +715,7 @@ int main() {
                             if (direccionActualDado2 == '\0') {
                                 if (MovimientoValido(jY, jX, teclaPresionada)) {
                                     direccionActualDado2 = teclaPresionada;
-                                    cout << "Dirección Dado 2 establecida: " << direccionActualDado2 << endl;
+                                    
                                 }
                             }
 
@@ -729,7 +725,7 @@ int main() {
                                     movimientosRestantesDado2--;
                                     relojMovimiento.restart();
 
-                                    cout << "Movimientos restantes Dado 2: " << movimientosRestantesDado2 << endl;
+                                  
                                     imprimirMatriz(NivelActivo);
 
 									MoverVision(vision, jY, jX, direccionActualDado2);
@@ -763,12 +759,12 @@ int main() {
 
                                     if (movimientosRestantesDado2 == 0) {
                                         estadoActual = TURNO_COMPLETADO;
-                                        cout << "Turno completado. Procesando eventos de casilla..." << endl;
+                                      
 
                                         ProcesarEventosCasilla(NivelActivo, jY, jX, jugador, taberna,
                                             nivelActual, jX, jY, mochila, *party);
 
-                                        cout << "Presiona 'Girar Dados' para siguiente turno." << endl;
+                                        
                                     }
                                 }
                             }
@@ -886,7 +882,7 @@ int main() {
                 }
             }
 
-            //mostar hub
+            //mostar hud
             window.draw(spriteHubiz);
             window.draw(spriteHubde);
 
@@ -970,9 +966,9 @@ int main() {
         window.display();
     }
 
-    // ============================================
+    
     // LIMPIEZA AL FINALIZAR
-    // ============================================
+  
     if (sistemaCombate) delete sistemaCombate;
     if (enemigoActual) delete enemigoActual;
     delete party;
