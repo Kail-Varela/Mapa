@@ -39,12 +39,12 @@ public:
             }
 
             if (!encontrado) {
-                cerr << "✗ Error: No se encuentra la carpeta 'assets'" << endl;
+                cerr << " Error: No se encuentra la carpeta 'assets'" << endl;
                 cerr << "Directorio actual: " << fs::current_path() << endl;
             }
         }
         else {
-            cout << "✓ Assets encontrado en: " << fs::absolute(assetsPath) << endl;
+            cout << "Assets encontrado en: " << fs::absolute(assetsPath) << endl;
         }
     }
 
