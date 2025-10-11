@@ -85,9 +85,9 @@ public:
         CargarTexturasEnemigos();
     }
 
-    // =====================================================
+    
     //  CARGA DE TEXTURAS
-    // =====================================================
+    
     void CargarTexturasAliados() {
         texturasAliados.clear();
         vector<pair<string, string>> rutas = {
@@ -98,7 +98,7 @@ public:
 
         for (auto& [nombre, ruta] : rutas) {
             if (!texturasAliados[nombre].loadFromFile(ruta)) {
-                cout << "⚠️ Error cargando textura de aliado: " << ruta << endl;
+                
                 texturasAliados[nombre].loadFromFile("Aliado1.png");
             }
         }
@@ -115,19 +115,19 @@ public:
 
         for (auto& [nombre, ruta] : rutas) {
             if (!texturasEnemigos[nombre].loadFromFile(ruta)) {
-                cout << "⚠️ Error cargando textura de enemigo: " << ruta << endl;
+            
                 texturasEnemigos[nombre].loadFromFile("Liz.png");
             }
         }
     }
 
-    // =====================================================
-    // 🔹 ACTUALIZACIÓN DE SPRITES
-    // =====================================================
+    
+    //  ACTUALIZACIÓN DE SPRITES
+   
     void ActualizarSprites() {
         // ⚠️ Evitar reemplazar sprites si es combate de Boss
         if (esCombateBoss) {
-            cout << "⚠️ Combate Boss activo: no se regeneran sprites." << endl;
+            
             return;
         }
 
@@ -176,14 +176,14 @@ public:
             spritesEnemigos.push_back(e);
         }
 
-        cout << "✅ Sprites actualizados ("
+       
             << spritesAliados.size() << " aliados, "
             << spritesEnemigos.size() << " enemigos)" << endl;
     }
 
-    // =====================================================
-    // 🔹 COMBATE NORMAL
-    // =====================================================
+   
+    //  COMBATE NORMAL
+  
     void IniciarCombate() {
         if (estado != INICIANDO)
             return;
@@ -201,9 +201,9 @@ public:
             estado == TURNO_JUGADOR ? "TURNO DEL JUGADOR" : "TURNO DE LOS ENEMIGOS");
     }
 
-    // =====================================================
-    // 🔹 COMBATE DEL BOSS
-    // =====================================================
+   
+    //  COMBATE DEL BOSS
+   
     void IniciarCombateBoss() {
         esCombateBoss = true;
         estado = INICIANDO;
@@ -221,7 +221,7 @@ public:
             bossSprite.setTexture(texturasEnemigos["Boss"]);
         }
         else {
-            cout << "⚠️ Textura del Boss no encontrada, usando Esqueleto.\n";
+            
             bossSprite.setTexture(texturasEnemigos["Esqueleto"]);
         }
 
@@ -250,12 +250,12 @@ public:
         textoEstado.setString("¡El Arcángel Lurovia ha aparecido!");
         estado = TURNO_JUGADOR;
 
-        cout << "✅ Combate Boss iniciado - Sprite cargado correctamente" << endl;
+      
     }
 
-    // =====================================================
-    // 🔹 TURNOS DE COMBATE
-    // =====================================================
+    
+    //  TURNOS DE COMBATE
+   
     void TurnoJugador() {
         if (cantidadEnemigos == 0) {
             estado = VICTORIA;
@@ -335,9 +335,9 @@ public:
         else estado = TURNO_JUGADOR;
     }
 
-    // =====================================================
-    // 🔹 CICLO DE ACTUALIZACIÓN
-    // =====================================================
+    
+    //  CICLO DE ACTUALIZACIÓN
+    
     void Actualizar() {
         if (estado == VICTORIA || estado == DERROTA)
             return;
@@ -382,7 +382,7 @@ public:
 
     bool CombateTerminado() {
         if (estado == VICTORIA || estado == DERROTA) {
-            esCombateBoss = false; // 🔁 reset
+            esCombateBoss = false; 
             return true;
         }
         return false;
