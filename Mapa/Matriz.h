@@ -381,7 +381,7 @@ void imprimirMatriz(vector<vector<int>>& matriz) {
 }
 
 void movimientojugador(vector<vector<int>>& matriz, int& x, int& y, char direccion) {
-    // Calcular nueva posición según la dirección
+    // Calcular nueva posiciÃ³n segÃºn la direcciÃ³n
     int nuevaX = x;
     int nuevaY = y;
 
@@ -398,28 +398,28 @@ void movimientojugador(vector<vector<int>>& matriz, int& x, int& y, char direcci
         nuevaY++;
     }
 
-    // Verificar si la nueva posición está dentro de los límites
+    // Verificar si la nueva posiciÃ³n estÃ¡ dentro de los lÃ­mites
     if (nuevaX >= 0 && nuevaX < tam && nuevaY >= 0 && nuevaY < tam) {
-        matriz[x][y] = 0; // Limpiar la posición actual
-        x = nuevaX;       // Actualizar posición
+        matriz[x][y] = 0; // Limpiar la posiciÃ³n actual
+        x = nuevaX;       // Actualizar posiciÃ³n
         y = nuevaY;
-        matriz[x][y] = -1; // Colocar jugador en nueva posición
+        matriz[x][y] = -1; // Colocar jugador en nueva posiciÃ³n
     }
-    // Si está fuera de límites, no hace nada (el jugador no se mueve)
+    // Si estÃ¡ fuera de lÃ­mites, no hace nada (el jugador no se mueve)
 }
 
 
 int validacionOb(vector<vector<int>>& matriz, int& x, int& y) {
-    // Verificar límites primero
+    // Verificar lÃ­mites primero
     if (x < 0 || x >= tam || y < 0 || y >= tam) {
-        return 0; // Fuera de límites
+        return 0; // Fuera de lÃ­mites
     }
     else if (matriz[x][y] == 4) {
-        cout << "¡Encuentras un enemigo! Prepárate para la batalla." << endl;
+     
         return 1;
     }
     else if (matriz[x][y]== -2){
-        cout << "¡Has llegado al final del nivel!" << endl;
+        
 		return 2;
     }
     else if (matriz[x][y] == -4) {
@@ -429,24 +429,24 @@ int validacionOb(vector<vector<int>>& matriz, int& x, int& y) {
 }
 
 int validacionNo(vector<vector<int>>& matriz, int& x, int& y) {
-    // Verificar límites primero
+    // Verificar lÃ­mites primero
     if (x < 0 || x >= tam || y < 0 || y >= tam) {
-        return 0; // Fuera de límites
+        return 0; // Fuera de lÃ­mites
     }
     else if (matriz[x][y] == 1) {
-        cout << "Has encontrado un cofre!" << endl;
+        
         return 1;
     }
     else if (matriz[x][y] == 2) {
-        cout << "Has entrado en una taberna!" << endl;
+        
         return 2;
     }
     else if (matriz[x][y] == -2) {
-        cout << "Has llegado al final del nivel!" << endl;
+       
         return 3;
     }
     else if (matriz[x][y] == -3) {
-        cout << "Has guardado tu progreso!" << endl;
+        
         return 4;
     }
 }
@@ -459,20 +459,20 @@ void Rvision(vector<vector<int>>& matriz) {
 }
 
 void MoverVision(vector<vector<int>>& matriz, int x, int y, char direccion) {
-    // Primero, ocultar todo el mapa (poner todo en 0)
+    // Primero, ocultar todo el mapa 
     for (int i = 0; i < tam; i++) {
         for (int j = 0; j < tam; j++) {
             matriz[i][j] = 0;
         }
     }
 
-    // Luego, desbloquear solo los 8 espacios alrededor + la posición actual (3x3)
+    
     for (int i = -1; i <= 1; i++) {
         for (int j = -1; j <= 1; j++) {
             int newX = x + i;
             int newY = y + j;
 
-            // Verificar que esté dentro de los límites de la matriz
+            // Verificar que estÃ© dentro de los lÃ­mites de la matriz
             if (newX >= 0 && newX < tam && newY >= 0 && newY < tam) {
                 matriz[newX][newY] = 1;
             }
