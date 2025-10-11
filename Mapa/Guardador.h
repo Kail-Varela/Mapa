@@ -20,7 +20,7 @@ public:
         vector<pair<string, Arma>> aliados; // nombre + arma equipada
     };
 
-    // ✅ Guardar datos completos
+    // guardar datos completos
     static bool Guardar(const string& archivo, int nivel, int posX, int posY,
         Jugador& jugador, Mochila& mochila, Party& party) {
 
@@ -52,7 +52,7 @@ public:
         return true;
     }
 
-    // ✅ Cargar datos completos
+    // cargar datos completos
     static bool Cargar(const string& archivo, DatosGuardados& datos) {
         ifstream file(archivo);
         if (!file.is_open()) return false;
