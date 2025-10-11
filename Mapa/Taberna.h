@@ -16,13 +16,13 @@ private:
     Party* party;
     Font* fuente;
     bool visible;
-    bool sinDisponibles; // 🔹 nuevo indicador
+    bool sinDisponibles; 
 
     // Interfaz gráfica
     RectangleShape fondo;
     Text textoTitulo;
     Text textoMensaje;
-    RectangleShape botonCerrar;  // 🔹 botón para cerrar
+    RectangleShape botonCerrar;  
     Text textoCerrar;
     vector<RectangleShape> botonesMercenarios;
     vector<Text> textosMercenarios;
@@ -36,7 +36,7 @@ public:
 
         // Configurar fondo
         fondo.setSize(Vector2f(700.f, 500.f));
-        fondo.setFillColor(Color(139, 69, 19, 240)); // Color marrón taberna
+        fondo.setFillColor(Color(139, 69, 19, 240)); 
         fondo.setOutlineThickness(3);
         fondo.setOutlineColor(Color::White);
 
@@ -56,7 +56,7 @@ public:
             textoCerrar.setFillColor(Color::White);
         }
 
-        // Configurar botón cerrar
+        // botón cerrar
         botonCerrar.setSize(Vector2f(150.f, 40.f));
         botonCerrar.setFillColor(Color(180, 60, 40));
         botonCerrar.setOutlineThickness(2);
@@ -170,7 +170,7 @@ public:
                             if (conteo == i) {
                                 party->reclutarCompanero(mercenarios[j]);
                                 cout << mercenarios[j]->getNombre() << " se ha unido a tu equipo!" << endl;
-                                Ocultar(); // 🔹 cerrar automáticamente
+                                Ocultar(); //  cerrar automáticamente
                                 return;
                             }
                             conteo++;
