@@ -57,9 +57,9 @@ public:
 
 };
 
-// ======================================================
-// 🧿 Subclase Boss (Jefe Final)
-// ======================================================
+
+//  Subclase Boss 
+
 class Boss : public Enemigo {
 public:
     Boss(int nivel) : Enemigo(nivel) {
