@@ -1,4 +1,4 @@
-#pragma once
+Ôªø#pragma once
 
 #include <string>
 #include <vector>
@@ -23,36 +23,49 @@ public:
     // Obtener nombre aleatorio de la lista
     string ObtenerNombreAleatorio() {
         vector<string> nombres = {
-           "Juan", "MarÌa", "Carlos", "Ana", "Pedro",
-            "Rosa", "Luis", "Carmen", "JosÈ", "Isabel",
+           "Juan", "Mar√≠a", "Carlos", "Ana", "Pedro",
+            "Rosa", "Luis", "Carmen", "Jos√©", "Isabel",
             "Francisco", "Teresa", "Manuel", "Francisca", "Antonio",
-            "ConcepciÛn", "Diego", "Dolores", "Javier", "Mercedes",
+            "Concepci√≥n", "Diego", "Dolores", "Javier", "Mercedes",
             "Fernando", "Pilar", "Enrique", "Marta", "Rodrigo",
             "Patricia", "Alejandro", "Laura", "Guillermo", "Silvia",
-            "Ricardo", "Susana", "RamÛn", "Beatriz", "Salvador",
-            "Gloria", "HÈctor", "Esperanza", "AndrÈs", "Aurelia",
-            "Arturo", "Consuelo", "¡ngel", "Soledad", "Pablo",
+            "Ricardo", "Susana", "Ram√≥n", "Beatriz", "Salvador",
+            "Gloria", "H√©ctor", "Esperanza", "Andr√©s", "Aurelia",
+            "Arturo", "Consuelo", "√Ångel", "Soledad", "Pablo",
             "Virtudes", "Jaime", "Milagros", "Julio", "Amparo"
         };
         return nombres[rand() % nombres.size()];
     }
 
-    // FunciÛn para atacar
+    // Funci√≥n para atacar
     int Atacar() {
         return ataque;
     }
 
-    // FunciÛn para recibir daÒo
-    void RecibirDaÒo(int daÒo) {
-        vida -= daÒo;
+    // Funci√≥n para recibir da√±o
+    void RecibirDa√±o(int da√±o) {
+        vida -= da√±o;
         if (vida < 0) {
             vida = 0;
         }
     }
 
-    // Verificar si el enemigo est· vivo
+    // Verificar si el enemigo est√° vivo
     bool EstaVivo() {
         return vida > 0;
     }
 
+};
+
+
+//  Subclase Boss 
+
+class Boss : public Enemigo {
+public:
+    Boss(int nivel) : Enemigo(nivel) {
+        nombre = "Arc√°ngel Lurovia";
+        vidaMaxima = nivel * 3 + 20;
+        vida = vidaMaxima;
+        ataque = nivel * 2 + 10;
+    }
 };

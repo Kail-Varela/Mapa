@@ -15,7 +15,7 @@ private:
     int currentBgIndex;
     Vector2u windowSize;
 
-    // Variables para animaciÛn autom·tica
+    // Variables para animaci√≥n autom√°tica
     float animationTimer;
     float animationSpeed; // segundos entre cambios
     bool autoAnimation;
@@ -39,23 +39,23 @@ private:
 public:
     Background() : usingFallback(false), currentBgIndex(0), animationTimer(0.0f), animationSpeed(2.0f), autoAnimation(false) {}
 
-    // AÒadir una imagen a la lista de fondos
+    // A√±adir una imagen a la lista de fondos
     bool addBackground(const string& filename) {
         Texture tempTexture;
-        cout << "Intentando cargar: " << filename << "... ";
+        
         if (tempTexture.loadFromFile(filename)) {
             textures.push_back(tempTexture);
             imageFiles.push_back(filename);
-            cout << "OK" << endl;
+           
             return true;
         }
         else {
-            cout << "FALLO" << endl;
+            
             return false;
         }
     }
 
-    // Cargar un fondo especÌfico
+    // Cargar un fondo espec√≠fico
     bool loadFromFile(const string& filename, const Vector2u& winSize) {
         windowSize = winSize;
 
@@ -76,7 +76,7 @@ public:
         }
     }
 
-    // Cargar m˙ltiples fondos
+    // Cargar m√∫ltiples fondos
     void loadMultipleBackgrounds(const vector<string>& filenames, const Vector2u& winSize) {
         windowSize = winSize;
         textures.clear();
@@ -120,7 +120,7 @@ public:
         }
     }
 
-    // Cambiar a un fondo especÌfico por Ìndice
+    // Cambiar a un fondo espec√≠fico por √≠ndice
     bool setBackground(int index) {
         if (index >= 0 && index < textures.size()) {
             currentBgIndex = index;
@@ -132,14 +132,14 @@ public:
         return false;
     }
 
-    // Configurar animaciÛn autom·tica
+    // Configurar animaci√≥n autom√°tica
     void setAutoAnimation(bool enabled, float speedSeconds = 2.0f) {
         autoAnimation = enabled;
         animationSpeed = speedSeconds;
         animationTimer = 0.0f;
     }
 
-    // Actualizar animaciÛn (llamar en cada frame)
+    // Actualizar animaci√≥n  en cada frame
     void update(float deltaTime) {
         if (autoAnimation && textures.size() > 1) {
             animationTimer += deltaTime;
@@ -151,7 +151,7 @@ public:
     }
 
 
-    // Obtener informaciÛn
+    // Obtener informaci√≥n
     bool isUsingFallback() const {
         return usingFallback;
     }

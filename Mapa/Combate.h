@@ -1,282 +1,397 @@
-﻿#pragma once
-#include <iostream>
-#include <string>
+﻿#ifndef COMBATE_H
+#define COMBATE_H
+
 #include <SFML/Graphics.hpp>
+#include <map>
 #include "Jugador.h"
 #include "Enemigo.h"
+#include "Party.h"
 #include "Dados.h"
-#include "Botones.h"
 
 using namespace std;
 using namespace sf;
 
-// Estados del combate
-enum EstadoCombate {
-    INICIO,
-    TIRANDO_DADOS,
-    MOSTRANDO_RESULTADO,
-    FIN_VICTORIA,
-    FIN_DERROTA
-};
-
-// Clase para manejar el combate gráfico
 class SistemaCombate {
 public:
     Jugador* jugador;
-    Enemigo* enemigo;
-    EstadoCombate estado;
+    Party* party;
+    Enemigo* enemigos[3]; // Hasta 3 enemigos simultáneamente
+    int cantidadEnemigos;
     Font* fuente;
+    bool esCombateBoss; // 🔹 Nuevo flag para distinguir combate de boss
 
-    // Textos
-    Text textoVidaJugador;
-    Text textoVidaEnemigo;
-    Text textoMensaje;
-    Text textoNombreEnemigo;
-    Text textoDadosJugador;
-    Text textoDadosEnemigo;
+    enum EstadoCombateInterno {
+        INICIANDO,
+        TURNO_JUGADOR,
+        TURNO_ENEMIGO,
+        VICTORIA,
+        DERROTA
+    };
 
-    // Dados visuales
-    Sprite* dadoJugador1;
-    Sprite* dadoJugador2;
-    Sprite* dadoEnemigo1;
-    Sprite* dadoEnemigo2;
-    Texture* texturasDadosR;
-    Texture* texturasDadosB;
+    EstadoCombateInterno estado;
 
-    // Texturas de enemigos
-    Texture* texturasEnemigos;
-    Sprite spriteEnemigo;
+    // Interfaz textual
+    RectangleShape fondoCombate;
+    Text textoEstado;
+    Text textoPartyEstado;
+    Text textoEnemigosEstado;
 
-    // Botón para tirar dados
-    BotonCallBack* botonTirarDados;
+    //  Sprites y texturas visuales
+    Texture texturaJugador;
+    Sprite spriteJugador;
 
-    bool dadosTirados;
-    Clock relojMensaje;
-    float tiempoMostrarResultado;
+    map<string, Texture> texturasAliados;
+    vector<Sprite> spritesAliados;
 
-    SistemaCombate(Jugador* j, Enemigo* e, Font* f, Texture* dadosR, Texture* dadosB, Texture* enemigos = nullptr)
-        : jugador(j), enemigo(e), fuente(f), texturasDadosR(dadosR), texturasDadosB(dadosB), texturasEnemigos(enemigos) {
-        estado = INICIO;
-        dadosTirados = false;
-        tiempoMostrarResultado = 4.0f;
+    map<string, Texture> texturasEnemigos;
+    vector<Sprite> spritesEnemigos;
 
-        textoVidaEnemigo.setFont(*fuente);
-        textoVidaEnemigo.setCharacterSize(30);
-        textoVidaEnemigo.setFillColor(Color::Red);
-        textoVidaEnemigo.setPosition(1100.f, 200.f);
+    SistemaCombate(Jugador* j, Party* p, Font* f)
+        : jugador(j), party(p), fuente(f), cantidadEnemigos(0),
+        estado(INICIANDO), esCombateBoss(false) {
 
-        textoNombreEnemigo.setFont(*fuente);
-        textoNombreEnemigo.setCharacterSize(35);
-        textoNombreEnemigo.setFillColor(Color::White);
-        textoNombreEnemigo.setPosition(1050.f, 150.f);
-        textoNombreEnemigo.setString(enemigo->nombre);
+        for (int i = 0; i < 3; i++) enemigos[i] = nullptr;
 
-        textoMensaje.setFont(*fuente);
-        textoMensaje.setCharacterSize(28);
-        textoMensaje.setFillColor(Color::Black);
-        textoMensaje.setPosition(360.f, 750.f);
-        textoMensaje.setString("Presiona el botón para tirar dados");
+        // Fondo del combate
+        fondoCombate.setSize(Vector2f(1600.f, 900.f));
+        fondoCombate.setFillColor(Color(0, 0, 0, 200));
 
-        textoDadosJugador.setFont(*fuente);
-        textoDadosJugador.setCharacterSize(25);
-        textoDadosJugador.setFillColor(Color::White);
-        textoDadosJugador.setPosition(1350.f, 650.f);
+        // Textos
+        if (fuente) {
+            textoEstado.setFont(*fuente);
+            textoEstado.setCharacterSize(24);
+            textoEstado.setFillColor(Color::White);
+            textoEstado.setPosition(380.f, 770.f);
 
-        textoDadosEnemigo.setFont(*fuente);
-        textoDadosEnemigo.setCharacterSize(25);
-        textoDadosEnemigo.setFillColor(Color::Red);
-        textoDadosEnemigo.setPosition(1320.f, 350.f);
+            textoPartyEstado.setFont(*fuente);
+            textoPartyEstado.setCharacterSize(18);
+            textoPartyEstado.setFillColor(Color::Green);
+            textoPartyEstado.setPosition(380.f, 200.f);
 
-        // Inicializar sprites de dados
-        dadoJugador1 = new Sprite();
-        dadoJugador2 = new Sprite();
-        dadoEnemigo1 = new Sprite();
-        dadoEnemigo2 = new Sprite();
+            textoEnemigosEstado.setFont(*fuente);
+            textoEnemigosEstado.setCharacterSize(18);
+            textoEnemigosEstado.setFillColor(Color::Red);
+            textoEnemigosEstado.setPosition(1000.f, 200.f);
+        }
 
-        dadoJugador1->setScale(0.5f, 0.5f);
-        dadoJugador2->setScale(0.5f, 0.5f);
-        dadoEnemigo1->setScale(0.5f, 0.5f);
-        dadoEnemigo2->setScale(0.5f, 0.5f);
+        // Cargar sprites base
+        texturaJugador.loadFromFile("Derecha1.png");
+        spriteJugador.setTexture(texturaJugador);
+        spriteJugador.setScale(3.0f, 3.0f);
+        spriteJugador.setPosition(450.f, 550.f);
 
-        dadoJugador1->setPosition(1330.f, 700.f);
-        dadoJugador2->setPosition(1430.f, 700.f);
-        dadoEnemigo1->setPosition(1330.f, 400.f);
-        dadoEnemigo2->setPosition(1430.f, 400.f);
+        // Precargar texturas
+        CargarTexturasAliados();
+        CargarTexturasEnemigos();
+    }
 
-        // Crear botón para tirar datos 
-        botonTirarDados = new BotonCallBack(
-            1330.f, 450.f, 200, 50,
-            "TIRAR DADOS", *fuente, 24,
-            [this]() {
-                if (this->estado == INICIO) {
-                    this->TirarDados();
+    
+    //  CARGA DE TEXTURAS
+    
+    void CargarTexturasAliados() {
+        texturasAliados.clear();
+        vector<pair<string, string>> rutas = {
+            {"Garen",  "Aliado2.png"},
+            {"Apolo",  "Aliado1.png"},
+            {"Pucci",  "Aliado3.png"}
+        };
+
+        for (auto& [nombre, ruta] : rutas) {
+            if (!texturasAliados[nombre].loadFromFile(ruta)) {
+                
+                texturasAliados[nombre].loadFromFile("Aliado1.png");
+            }
+        }
+    }
+
+    void CargarTexturasEnemigos() {
+        texturasEnemigos.clear();
+        vector<pair<string, string>> rutas = {
+            {"Zombie", "Ziz.png"},
+            {"Esqueleto", "Eiz.png"},
+            {"Cultista", "Siz.png"},
+            {"Boss", "Liz.png"} // 👑 Boss
+        };
+
+        for (auto& [nombre, ruta] : rutas) {
+            if (!texturasEnemigos[nombre].loadFromFile(ruta)) {
+            
+                texturasEnemigos[nombre].loadFromFile("Liz.png");
+            }
+        }
+    }
+
+    
+    //  ACTUALIZACIÓN DE SPRITES
+   
+    void ActualizarSprites() {
+        // ⚠️ Evitar reemplazar sprites si es combate de Boss
+        if (esCombateBoss) {
+            
+            return;
+        }
+
+        // Jugador
+        spriteJugador.setPosition(500.f, 470.f);
+
+        // Aliados
+        spritesAliados.clear();
+        if (party) {
+            for (int i = 0; i < party->obtenerNumCompaneros(); i++) {
+                auto aliado = party->obtenerCompanero(i);
+                string nombre = aliado->getNombre();
+
+                Sprite s;
+                if (texturasAliados.count(nombre))
+                    s.setTexture(texturasAliados[nombre]);
+                else
+                    s.setTexture(texturasAliados["Apolo"]);
+
+                s.setScale(2.5f, 2.5f);
+                s.setPosition(380.f + i * 100.f, 600.f);
+                spritesAliados.push_back(s);
+            }
+        }
+
+        // Enemigos normales
+        spritesEnemigos.clear();
+        for (int i = 0; i < cantidadEnemigos; i++) {
+            auto enemigo = enemigos[i];
+            if (!enemigo) continue;
+
+            string nombre = enemigo->nombre;
+            Sprite e;
+
+            if (texturasEnemigos.count(nombre)) {
+                e.setTexture(texturasEnemigos[nombre]);
+            }
+            else {
+                vector<string> tipos = { "Zombie", "Esqueleto", "Cultista" };
+                string tipoAleatorio = tipos[rand() % tipos.size()];
+                e.setTexture(texturasEnemigos[tipoAleatorio]);
+            }
+
+            e.setScale(3.0f, 3.0f);
+            e.setPosition(1000.f + i * 100.f, 570.f);
+            spritesEnemigos.push_back(e);
+        }
+
+       
+            << spritesAliados.size() << " aliados, "
+            << spritesEnemigos.size() << " enemigos)" << endl;
+    }
+
+   
+    //  COMBATE NORMAL
+  
+    void IniciarCombate() {
+        if (estado != INICIANDO)
+            return;
+
+        if (cantidadEnemigos == 0) {
+            estado = VICTORIA;
+            textoEstado.setString("NO HAY ENEMIGOS");
+            return;
+        }
+
+        ActualizarSprites();
+        textoEstado.setString("COMBATE INICIADO");
+        estado = (rand() % 2 == 0) ? TURNO_JUGADOR : TURNO_ENEMIGO;
+        textoEstado.setString(
+            estado == TURNO_JUGADOR ? "TURNO DEL JUGADOR" : "TURNO DE LOS ENEMIGOS");
+    }
+
+   
+    //  COMBATE DEL BOSS
+   
+    void IniciarCombateBoss() {
+        esCombateBoss = true;
+        estado = INICIANDO;
+        cantidadEnemigos = 1;
+
+        // Fondo completamente negro
+        fondoCombate.setFillColor(Color::Black);
+
+        // Limpiar sprites enemigos
+        spritesEnemigos.clear();
+
+        // Crear sprite Boss
+        Sprite bossSprite;
+        if (texturasEnemigos.count("Boss")) {
+            bossSprite.setTexture(texturasEnemigos["Boss"]);
+        }
+        else {
+            
+            bossSprite.setTexture(texturasEnemigos["Esqueleto"]);
+        }
+
+        bossSprite.setScale(4.0f, 4.0f);
+        bossSprite.setPosition(950.f, 450.f);
+        spritesEnemigos.push_back(bossSprite);
+
+        // Jugador y aliados
+        spriteJugador.setPosition(500.f, 470.f);
+        spritesAliados.clear();
+        if (party) {
+            for (int i = 0; i < party->obtenerNumCompaneros(); i++) {
+                auto aliado = party->obtenerCompanero(i);
+                string nombre = aliado->getNombre();
+                Sprite s;
+                if (texturasAliados.count(nombre))
+                    s.setTexture(texturasAliados[nombre]);
+                else
+                    s.setTexture(texturasAliados["Apolo"]);
+                s.setScale(2.5f, 2.5f);
+                s.setPosition(380.f + i * 100.f, 600.f);
+                spritesAliados.push_back(s);
+            }
+        }
+
+        textoEstado.setString("¡El Arcángel Lurovia ha aparecido!");
+        estado = TURNO_JUGADOR;
+
+      
+    }
+
+    
+    //  TURNOS DE COMBATE
+   
+    void TurnoJugador() {
+        if (cantidadEnemigos == 0) {
+            estado = VICTORIA;
+            textoEstado.setString("¡VICTORIA!");
+            return;
+        }
+
+        if (party->obtenerNumCompaneros() > 0) {
+            int indiceAliado = rand() % (party->obtenerNumCompaneros() + 1);
+            if (indiceAliado < party->obtenerNumCompaneros()) {
+                auto aliado = party->obtenerCompanero(indiceAliado);
+                int dano = aliado->getDano();
+                int indiceEnemigo = rand() % cantidadEnemigos;
+                if (enemigos[indiceEnemigo]) {
+                    enemigos[indiceEnemigo]->vida -= dano;
+                    textoEstado.setString(aliado->getNombre() + " ataca a " +
+                        enemigos[indiceEnemigo]->nombre + " (" +
+                        to_string(dano) + " daño)");
                 }
             }
-        );
-
-        // Configurar sprite del enemigo si hay texturas
-        if (texturasEnemigos != nullptr) {
-            // Detectar tipo de enemigo por nombre
-            int indiceEnemigo = 0;
-            if (enemigo->nombre.find("Goblin") != string::npos) indiceEnemigo = 0;
-            else if (enemigo->nombre.find("Orco") != string::npos) indiceEnemigo = 1;
-            else if (enemigo->nombre.find("Troll") != string::npos) indiceEnemigo = 2;
-            else if (enemigo->nombre.find("Dragon") != string::npos) indiceEnemigo = 3;
-
-            spriteEnemigo.setTexture(texturasEnemigos[indiceEnemigo]);
-            spriteEnemigo.setScale(2.0f, 2.0f);
-            spriteEnemigo.setPosition(1050.f, 250.f);
-        }
-    }
-
-    ~SistemaCombate() {
-        delete dadoJugador1;
-        delete dadoJugador2;
-        delete dadoEnemigo1;
-        delete dadoEnemigo2;
-        delete botonTirarDados;
-    }
-
-    void ActualizarTextos() {
-        textoVidaJugador.setString("Tu Vida: " + to_string(jugador->vida));
-        textoVidaEnemigo.setString("Vida: " + to_string(enemigo->vida));
-    }
-
-    void TirarDados() {
-        if (!dadosTirados && estado == INICIO) {
-            estado = TIRANDO_DADOS;
-            textoMensaje.setString("Tirando dados...");
-
-            // Tirar los dados usando las funciones globales
-            TirarDadosDeCombate();  // Esto actualiza Dado1C, Dado2C, sumaC
-            TirarDadosEnemigo();    // Esto actualiza Dado1E, Dado2E, sumaE
-
-            // Actualizar texturas de dados con las variables globales
-            dadoJugador1->setTexture(texturasDadosR[Dado1C - 1]);
-            dadoJugador2->setTexture(texturasDadosR[Dado2C - 1]);
-            dadoEnemigo1->setTexture(texturasDadosB[Dado1E - 1]);
-            dadoEnemigo2->setTexture(texturasDadosB[Dado2E - 1]);
-
-            // Actualizar textos con los resultados
-            textoDadosJugador.setString("Tus dados: " + to_string(sumaC));
-            textoDadosEnemigo.setString("Dados enemigo: " + to_string(sumaE));
-
-            ResolverCombate();
-            dadosTirados = true;
-            estado = MOSTRANDO_RESULTADO;
-            relojMensaje.restart();
-        }
-    }
-
-    void ResolverCombate() {
-        string mensaje = "";
-
-        // Usar las variables globales sumaC y sumaE
-        if (sumaC >= sumaE) {
-            int dano = jugador->ataque;
-            enemigo->vida -= dano;
-            mensaje = "Atacas primero! Causas " + to_string(dano) + " de dano";
-
-            if (enemigo->vida > 0) {
-                int danoEnemigo =  enemigo->ataque;
-                jugador->vida -= danoEnemigo;
-                mensaje += "\n" + enemigo->nombre + " contraataca con " + to_string(danoEnemigo) + " de dano";
+            else {
+                int dano = jugador->ataque;
+                int indiceEnemigo = rand() % cantidadEnemigos;
+                if (enemigos[indiceEnemigo]) {
+                    enemigos[indiceEnemigo]->vida -= dano;
+                    textoEstado.setString("Jugador ataca a " +
+                        enemigos[indiceEnemigo]->nombre + " (" +
+                        to_string(dano) + " daño)");
+                }
             }
         }
         else {
-            int danoEnemigo = enemigo->ataque;
-            jugador->vida -= danoEnemigo;
-            mensaje = enemigo->nombre + " ataca primero! Causa " + to_string(danoEnemigo) + " de dano";
-
-            if (jugador->vida > 0) {
-                int dano = jugador->ataque;
-                enemigo->vida -= dano;
-                mensaje += "\nContraatacas con " + to_string(dano) + " de dano";
+            int dano = jugador->ataque;
+            int indiceEnemigo = rand() % cantidadEnemigos;
+            if (enemigos[indiceEnemigo]) {
+                enemigos[indiceEnemigo]->vida -= dano;
+                textoEstado.setString("Jugador ataca (" + to_string(dano) + " daño)");
             }
         }
 
-        textoMensaje.setString(mensaje);
-        ActualizarTextos();
+        bool ganamos = true;
+        for (int i = 0; i < cantidadEnemigos; i++)
+            if (enemigos[i] && enemigos[i]->vida > 0)
+                ganamos = false;
 
-        // Verificar fin de combate
-        if (enemigo->vida <= 0) {
-            estado = FIN_VICTORIA;
-            textoMensaje.setString("VICTORIA!\nHas derrotado a " + enemigo->nombre + "!\nPresiona ESPACIO para continuar");
-            textoMensaje.setFillColor(Color::Black);
-        }
-        else if (jugador->vida <= 0) {
-            estado = FIN_DERROTA;
-            textoMensaje.setString("DERROTA!\n" + enemigo->nombre + " te ha derrotado...\nPresiona ESPACIO para continuar");
-            textoMensaje.setFillColor(Color::Black);
-        }
+        estado = ganamos ? VICTORIA : TURNO_ENEMIGO;
+        if (ganamos) textoEstado.setString("¡VICTORIA!");
     }
 
+    void TurnoEnemigo() {
+        if (cantidadEnemigos == 0) {
+            estado = TURNO_JUGADOR;
+            return;
+        }
+
+        for (int i = 0; i < cantidadEnemigos; i++) {
+            if (enemigos[i] && enemigos[i]->vida > 0) {
+                int dano = enemigos[i]->ataque;
+                if (party->obtenerNumCompaneros() > 0 && rand() % 2 == 0) {
+                    int indiceAliado = rand() % party->obtenerNumCompaneros();
+                    auto aliado = party->obtenerCompanero(indiceAliado);
+                    textoEstado.setString(enemigos[i]->nombre + " ataca a " +
+                        aliado->getNombre() + " (" + to_string(dano) + " daño)");
+                }
+                else {
+                    jugador->recibirDaño(dano);
+                    textoEstado.setString(enemigos[i]->nombre + " ataca al jugador (" +
+                        to_string(dano) + " daño)");
+                }
+            }
+        }
+
+        if (jugador->vida <= 0) {
+            estado = DERROTA;
+            textoEstado.setString("¡DERROTA!");
+        }
+        else estado = TURNO_JUGADOR;
+    }
+
+    
+    //  CICLO DE ACTUALIZACIÓN
+    
     void Actualizar() {
-        if (estado == MOSTRANDO_RESULTADO) {
-            if (relojMensaje.getElapsedTime().asSeconds() >= tiempoMostrarResultado) {
-                if (estado != FIN_VICTORIA && estado != FIN_DERROTA) {
-                    estado = INICIO;
-                    dadosTirados = false;
-                    textoMensaje.setString("Presiona el botón para tirar dados");
-                    textoMensaje.setFillColor(Color::Black);
-                }
-            }
+        if (estado == VICTORIA || estado == DERROTA)
+            return;
+
+        switch (estado) {
+        case INICIANDO: IniciarCombate(); break;
+        case TURNO_JUGADOR: TurnoJugador(); break;
+        case TURNO_ENEMIGO: TurnoEnemigo(); break;
+        default: break;
         }
+
+        ActualizarUIEstados();
     }
 
-    void ManejarEvento(Event& event, RenderWindow& window) {
-        // Manejar evento del botón de tirar dados
-        if (estado == INICIO) {
-            botonTirarDados->handleEvent(event, window);
+    void ActualizarUIEstados() {
+        string estadoParty = "PARTY:\nJugador - Vida: " + to_string(jugador->vida) + "\n";
+        for (int i = 0; i < party->obtenerNumCompaneros(); i++) {
+            auto aliado = party->obtenerCompanero(i);
+            estadoParty += aliado->getNombre() + " - Vida: " +
+                to_string(aliado->getVida()) + "\n";
         }
+        textoPartyEstado.setString(estadoParty);
 
-        // Manejar evento de teclado para continuar
-        if (event.type == Event::KeyPressed) {
-            if (event.key.code == Keyboard::Space) {
-                if (estado == FIN_VICTORIA || estado == FIN_DERROTA) {
-                    // El combate termina con ESPACIO
-                }
-            }
+        string estadoEnemigos = "ENEMIGOS:\n";
+        for (int i = 0; i < cantidadEnemigos; i++) {
+            if (enemigos[i] && enemigos[i]->vida > 0)
+                estadoEnemigos += enemigos[i]->nombre + " - Vida: " +
+                to_string(enemigos[i]->vida) + "\n";
         }
+        textoEnemigosEstado.setString(estadoEnemigos);
     }
 
     void Dibujar(RenderWindow& window) {
-        ActualizarTextos();
-
-        // Dibujar sprite del enemigo
-        if (texturasEnemigos != nullptr) {
-            window.draw(spriteEnemigo);
-        }
-
-        window.draw(textoVidaJugador);
-        window.draw(textoVidaEnemigo);
-        window.draw(textoNombreEnemigo);
-        window.draw(textoMensaje);
-
-        // Dibujar dados si ya fueron tirados
-        if (dadosTirados) {
-            window.draw(*dadoJugador1);
-            window.draw(*dadoJugador2);
-            window.draw(*dadoEnemigo1);
-            window.draw(*dadoEnemigo2);
-            window.draw(textoDadosJugador);
-            window.draw(textoDadosEnemigo);
-        }
-
-        // Dibujar botón solo en estado INICIO
-        if (estado == INICIO) {
-            botonTirarDados->draw(window);
-        }
+        window.draw(fondoCombate);
+        window.draw(spriteJugador);
+        for (auto& a : spritesAliados) window.draw(a);
+        for (auto& e : spritesEnemigos) window.draw(e);
+        window.draw(textoEstado);
+        window.draw(textoPartyEstado);
+        window.draw(textoEnemigosEstado);
     }
 
     bool CombateTerminado() {
-        return (estado == FIN_VICTORIA || estado == FIN_DERROTA);
+        if (estado == VICTORIA || estado == DERROTA) {
+            esCombateBoss = false; 
+            return true;
+        }
+        return false;
+    }
+
+    ~SistemaCombate() {
+        for (int i = 0; i < 3; i++)
+            if (enemigos[i]) delete enemigos[i];
     }
 };
 
-// Función compatible con el código anterior (wrapper)
-void IniciarBatalla(Jugador& jugador, Enemigo& enemigo) {
-    cout << "ˇUn enemigo aparece! Es " << enemigo.nombre
-        << " con " << enemigo.vida << " de vida y "
-        << enemigo.ataque << " de ataque." << endl;
-}
+#endif // COMBATE_H

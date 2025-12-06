@@ -95,6 +95,7 @@
       <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <AdditionalIncludeDirectories>C:\Users\kailw\Downloads\SFML-2.6.2-windows-vc17-64-bit\SFML-2.6.2\include</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -128,6 +129,7 @@
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <AdditionalIncludeDirectories>C:\Users\kailw\Downloads\SFML-2.6.2-windows-vc17-64-bit\SFML-2.6.2\include</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -138,8 +140,10 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Mapa.cpp" />
+    <ClCompile Include="MenuPrincipal.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Aliados.h" />
     <ClInclude Include="Armas.h" />
     <ClInclude Include="Arsenal.h" />
     <ClInclude Include="Botones.h" />
@@ -148,11 +152,13 @@
     <ClInclude Include="Dados.h" />
     <ClInclude Include="Enemigo.h" />
     <ClInclude Include="Fondos.h" />
+    <ClInclude Include="Guardador.h" />
     <ClInclude Include="Jugador.h" />
     <ClInclude Include="Matriz.h" />
     <ClInclude Include="Mochila.h" />
+    <ClInclude Include="party.h" />
     <ClInclude Include="paths.h" />
-    <ClInclude Include="Taverna.h" />
+    <ClInclude Include="Taberna.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

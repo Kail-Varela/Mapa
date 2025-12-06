@@ -13,51 +13,81 @@
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
+    <Filter Include="Header Files\Taverna">
+      <UniqueIdentifier>{4534d8a9-55d5-4e99-ae63-d97150199366}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\Cofre">
+      <UniqueIdentifier>{75218334-6b06-431e-b9af-3babfb449dea}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\Hub">
+      <UniqueIdentifier>{70306767-f413-49e5-b27a-6fe7d9f763b6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\Combate">
+      <UniqueIdentifier>{59af3587-4beb-4da8-b8f0-d22b724876f1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\Movimiento principal">
+      <UniqueIdentifier>{ece06260-8e03-43eb-bfac-ee35f90c861e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\Sistema de guardado">
+      <UniqueIdentifier>{8af1058c-c05a-434f-be92-b010d6ce7e3b}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Mapa.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="MenuPrincipal.cpp">
+      <Filter>Header Files\Hub</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Matriz.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Aliados.h">
+      <Filter>Header Files\Taverna</Filter>
     </ClInclude>
-    <ClInclude Include="Enemigo.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="party.h">
+      <Filter>Header Files\Taverna</Filter>
     </ClInclude>
-    <ClInclude Include="Jugador.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Fondos.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Dados.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Botones.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="paths.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Mochila.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Taberna.h">
+      <Filter>Header Files\Taverna</Filter>
     </ClInclude>
     <ClInclude Include="Cofre.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Arsenal.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Taverna.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Combate.h">
-      <Filter>Header Files</Filter>
+      <Filter>Header Files\Cofre</Filter>
     </ClInclude>
     <ClInclude Include="Armas.h">
-      <Filter>Header Files</Filter>
+      <Filter>Header Files\Cofre</Filter>
+    </ClInclude>
+    <ClInclude Include="Arsenal.h">
+      <Filter>Header Files\Cofre</Filter>
+    </ClInclude>
+    <ClInclude Include="Botones.h">
+      <Filter>Header Files\Hub</Filter>
+    </ClInclude>
+    <ClInclude Include="Fondos.h">
+      <Filter>Header Files\Hub</Filter>
+    </ClInclude>
+    <ClInclude Include="paths.h">
+      <Filter>Header Files\Hub</Filter>
+    </ClInclude>
+    <ClInclude Include="Combate.h">
+      <Filter>Header Files\Combate</Filter>
+    </ClInclude>
+    <ClInclude Include="Enemigo.h">
+      <Filter>Header Files\Combate</Filter>
+    </ClInclude>
+    <ClInclude Include="Matriz.h">
+      <Filter>Header Files\Hub</Filter>
+    </ClInclude>
+    <ClInclude Include="Mochila.h">
+      <Filter>Header Files\Cofre</Filter>
+    </ClInclude>
+    <ClInclude Include="Dados.h">
+      <Filter>Header Files\Movimiento principal</Filter>
+    </ClInclude>
+    <ClInclude Include="Jugador.h">
+      <Filter>Header Files\Movimiento principal</Filter>
+    </ClInclude>
+    <ClInclude Include="Guardador.h">
+      <Filter>Header Files\Sistema de guardado</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
